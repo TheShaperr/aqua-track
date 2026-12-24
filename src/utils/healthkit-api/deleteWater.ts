@@ -1,49 +1,48 @@
-import appleHealthKit, { HealthValueOptions } from "react-native-health";
+import {
+  deleteObjects,
+  queryQuantitySamples,
+} from "@kingstinct/react-native-healthkit";
 
 import { DrinkHistoryItem } from "@/models/DrinkHistoryItem";
 
 import { ONE_THOUSAND } from "@/utils/constants";
+import { WATER, LITER } from "@/utils/healthkit-api/water";
 
-const overwriteWaterEntryWithZero = (startDate: string) => {
-  const options = {
-    value: 0, // Overwrite with zero
-    unit: appleHealthKit.Constants.Units.gram,
-    startDate: new Date(startDate).toISOString(),
-  };
-
-  appleHealthKit.saveWater(options, (err) => {
-    if (err) {
-      console.error("Error overwriting water data:", err);
-    } else {
-      console.log("Water data overwritten with zero successfully!");
-    }
-  });
-};
+/**
+ * Versions up to 1.6.8 saved the time of saving instead of the time of the
+ * drink, which is slightly later.
+ */
+const DATE_TOLERANCE_MS = 2000;
+const LITER_TOLERANCE = 0.0005;
 
 const deleteWaterFromHealthKit = async (item: DrinkHistoryItem) => {
-  const options: HealthValueOptions = {
-    value: item.quantity / ONE_THOUSAND,
-    unit: appleHealthKit.Constants.Units.gram,
-    startDate: new Date(item.date).toISOString(),
-  };
+  const liters = item.quantity / ONE_THOUSAND;
 
-  appleHealthKit.getWater(options, (err, results) => {
-    if (err) {
-      console.error(err);
-      return;
+  const distance = ({ startDate }: { startDate: Date }) =>
+    Math.abs(startDate.getTime() - item.date);
+
+  try {
+    const samples = await queryQuantitySamples(WATER, {
+      unit: LITER,
+      limit: 0, // No limit
+      filter: {
+        date: {
+          startDate: new Date(item.date - DATE_TOLERANCE_MS),
+          endDate: new Date(item.date + DATE_TOLERANCE_MS),
+        },
+      },
+    });
+
+    const [closest] = samples
+      .filter(({ quantity }) => Math.abs(quantity - liters) < LITER_TOLERANCE)
+      .sort((a, b) => distance(a) - distance(b));
+
+    if (closest) {
+      await deleteObjects(WATER, { uuid: closest.uuid });
     }
-
-    const matchedEntry = Array(results).find(
-      (entry) =>
-        entry.value === options.value && entry.startDate === options.startDate
-    );
-
-    if (matchedEntry) {
-      overwriteWaterEntryWithZero(matchedEntry.startDate);
-    } else {
-      console.log("No matching water entry found.");
-    }
-  });
+  } catch (error) {
+    console.error("Error deleting water data: ", error);
+  }
 };
 
 export { deleteWaterFromHealthKit };

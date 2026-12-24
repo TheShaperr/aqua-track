@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import firebase from "firebase";
+import firebase from "../../firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { useDispatch } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";

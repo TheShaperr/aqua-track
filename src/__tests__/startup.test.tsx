@@ -8,15 +8,16 @@ import { setHistory } from "@/store/drinkHistory";
 import { MainAppScreen } from "@/screens/MainAppScreen";
 import { getDrinkHistory } from "@/utils/storage";
 import { ONE_MONTH } from "@/utils/constants";
+import { requestAuthorization } from "@kingstinct/react-native-healthkit";
 
 import { DrinkHistoryItem } from "@/models/DrinkHistoryItem";
 
 jest.mock("@react-native-community/netinfo", () => ({
   addEventListener: () => () => {},
 }));
-jest.mock("react-native-health", () => ({
-  Constants: { Permissions: {} },
-  initHealthKit: () => {},
+jest.mock("@kingstinct/react-native-healthkit", () => ({
+  isHealthDataAvailable: () => true,
+  requestAuthorization: jest.fn(() => Promise.reject(new Error("denied"))),
 }));
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
@@ -77,5 +78,19 @@ describe("app start", () => {
     await startApp();
 
     expect(store.getState().drinkHistory).toEqual([]);
+  });
+
+  it("asks for HealthKit and starts even if that fails", async () => {
+    const recent = drink("recent", Date.now() - 1000);
+    await AsyncStorage.setItem("drinkHistory", JSON.stringify([recent]));
+
+    await startApp();
+
+    const water = "HKQuantityTypeIdentifierDietaryWater";
+    expect(requestAuthorization).toHaveBeenLastCalledWith({
+      toRead: [water],
+      toShare: [water],
+    });
+    expect(store.getState().drinkHistory).toEqual([recent]);
   });
 });

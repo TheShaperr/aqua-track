@@ -32,7 +32,7 @@ jest.mock("@/components/lists", () => {
       renderItem,
     }: {
       data: { id: string }[];
-      renderItem: (row: { item: { id: string } }) => JSX.Element;
+      renderItem: (row: { item: { id: string } }) => React.JSX.Element;
     }) =>
       data.map((item) =>
         createElement(Fragment, { key: item.id }, renderItem({ item }))

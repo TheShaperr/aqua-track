@@ -6,11 +6,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "cover",
-      "backgroundColor": "#ffffff"
-    },
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
@@ -24,11 +19,6 @@
       "infoPlist": {
         "NSHealthShareUsageDescription": "This app uses HealthKit to track your water intake.",
         "NSHealthUpdateUsageDescription": "This app uses HealthKit to track your water intake."
-      },
-      "entitlements": {
-        "com.apple.developer.healthkit": [
-          "HKQuantityTypeIdentifierDietaryWater"
-        ]
       }
     },
     "android": {
@@ -52,8 +42,17 @@
           "fonts": ["./assets/fonts/Chewy-Regular.ttf"]
         }
       ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "cover",
+          "backgroundColor": "#ffffff",
+          "enableFullScreenImage_legacy": true
+        }
+      ],
       "expo-apple-authentication",
-      "react-native-health"
+      ["@kingstinct/react-native-healthkit", { "background": false }]
     ]
   }
 }

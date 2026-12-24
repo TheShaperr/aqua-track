@@ -5,7 +5,9 @@ import {
   StyleSheet,
   View,
   ColorValue,
+  StyleProp,
   TextStyle,
+  ViewStyle,
 } from "react-native";
 // import * as Haptics from "expo-haptics";
 import { useRef } from "react";
@@ -59,7 +61,7 @@ interface PrimaryButtonProps {
   flat?: boolean;
   custom?: boolean;
   isLoading?: boolean;
-  customStyles?: StyleSheet.NamedStyles<unknown>;
+  customStyles?: StyleProp<ViewStyle>;
 }
 
 /**

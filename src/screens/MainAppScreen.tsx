@@ -1,5 +1,4 @@
 import NetInfo from "@react-native-community/netinfo";
-import appleHealthKit from "react-native-health";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -18,6 +17,7 @@ import {
   readAsyncStorage,
   writeAsyncStorage,
 } from "@/utils/storage";
+import { requestHealthKitPermission } from "@/utils/healthkit-api";
 import { HAS_BEEN_STARTED } from "@/utils/constants";
 
 import { type UserDataState } from "@/types/store/UserDataState";
@@ -64,19 +64,7 @@ function MainAppScreen() {
       }
     };
 
-    /** Check HealthKit permissions */
-    const permissions = {
-      permissions: {
-        read: [appleHealthKit.Constants.Permissions.Water],
-        write: [appleHealthKit.Constants.Permissions.Water],
-      },
-    };
-
-    appleHealthKit.initHealthKit(permissions, (error) => {
-      if (error) {
-        console.error("Error initializing HealthKit: ", error);
-      }
-    });
+    requestHealthKitPermission();
     checkAppStarted();
   }, [reset]);
 

@@ -33,7 +33,7 @@ const getCardStyle = (
 interface TipCardProps {
   height?: DimensionValue;
   width?: DimensionValue;
-  borderRadius?: Animated.AnimatedValue | number;
+  borderRadius?: Animated.Value | number;
   onPress: () => void;
   children: React.ReactNode;
 }

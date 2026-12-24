@@ -82,7 +82,10 @@ function useDrinkManager(): UseDrinkManagerReturn {
    */
   const removeDrink = (item: DrinkHistoryItem) => {
     setTimeout(async () => {
-      deleteWaterFromHealthKit(item);
+      // Only water is saved to Apple HealthKit
+      if (item.typeID === 1) {
+        deleteWaterFromHealthKit(item);
+      }
 
       dispatch(removeFromHistory(item.id));
       if (userUID) {
