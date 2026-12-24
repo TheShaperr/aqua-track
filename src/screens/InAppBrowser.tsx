@@ -25,13 +25,9 @@ function InAppBrowser({ route }: InAppBrowserProps) {
         console.error("SafariView is not available", error);
       });
 
-    // Close this screen after opening Safari View
+    // Close this screen after opening Safari View. Do not dismiss Safari View on
+    // unmount, because that would close it right after it has been opened
     navigation.goBack();
-
-    // Clean up Safari View if this component is unmounted
-    return () => {
-      SafariView.dismiss();
-    };
   }, [url, navigation]);
 
   return null;
