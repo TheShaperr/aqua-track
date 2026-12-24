@@ -31,6 +31,13 @@ function History() {
     0
   );
 
+  /** Calculated once for the whole list instead of in every item */
+  const totalQuantityByType: Record<number, number> = {};
+  drinkHistory.forEach(({ typeID, quantity }) => {
+    totalQuantityByType[typeID] =
+      (totalQuantityByType[typeID] ?? 0) + displayRoundedVolume(quantity);
+  });
+
   const condition = drinkHistory.length > 0;
   const interval = ONE_MIN;
   usePeriodicRerender(condition, interval);
@@ -54,6 +61,7 @@ function History() {
         renderItem={({ item }) => (
           <HistoryItem
             item={item}
+            totalQuantity={totalQuantityByType[item.typeID] ?? 0}
             // hydrationQuantity={item.hydrationQuantity}
           ></HistoryItem>
         )}

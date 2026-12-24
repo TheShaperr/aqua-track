@@ -8,11 +8,7 @@ import { HistoryDeleteButton } from "@/components/history/HistoryDeleteButton";
 
 import { DrinkHistoryItem } from "@/models/DrinkHistoryItem";
 
-import {
-  useDisplayUnits,
-  useGroupedDrinkHistoryQuantity,
-  useTodaysDrinks,
-} from "@/hooks";
+import { useDisplayUnits } from "@/hooks";
 
 import { drinkImageMap, drinkTypeList } from "@/utils/maps";
 import { color, cardBorderWidth, fontFamily } from "@/utils/constants";
@@ -34,18 +30,18 @@ import {
   paragraphMediumFontSize,
 } from "@/utils/constants/components/typography";
 
-function HistoryItem({ item }: { item: DrinkHistoryItem }) {
+interface HistoryItemProps {
+  item: DrinkHistoryItem;
+  /** Today's total quantity of the same drink type, in the displayed unit */
+  totalQuantity: number;
+}
+
+function HistoryItem({ item, totalQuantity }: HistoryItemProps) {
   const { date, quantity, typeID } = item;
   const { label: title = "", imageSrc = "" } = drinkTypeList.find((item) => item.typeID === typeID) ?? {};
 
-  const todaysDrinks = useTodaysDrinks();
   const { displayVolumeWithUnit, displayVolumeUnit } = useDisplayUnits();
   const { t } = useTranslation();
-
-  const groupedDrinkHistoryQuantity = useGroupedDrinkHistoryQuantity(
-    typeID,
-    todaysDrinks
-  );
 
   return (
     <View style={styles.cardWrapper}>
@@ -85,7 +81,7 @@ function HistoryItem({ item }: { item: DrinkHistoryItem }) {
             height={infoCardTotalAmountHeight}
             borderRadius={infoCardTotalAmountRadius}
           >
-            {`${groupedDrinkHistoryQuantity} ${t(displayVolumeUnit())}`}
+            {`${totalQuantity} ${t(displayVolumeUnit())}`}
           </InfoCard>
         </View>
       </View>
