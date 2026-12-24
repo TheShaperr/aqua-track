@@ -36,40 +36,50 @@ function ActionModal({ modalText, hasDecision }: ActionModalProps) {
   const onConfirm = window.modalHandlers?.onConfirm || (() => {});
   const onCancel = window.modalHandlers?.onCancel || (() => {});
 
+  const isAnswered = useRef(false);
+  const isMounted = useRef(true);
+
   const closeModal = () => {
+    // Another modal took over in the meantime, which must stay open
+    if (!isMounted.current) return;
+
     setModalVisible(false);
     dispatch(setModalActive(false));
   };
 
   const handleOnConfirm = async () => {
+    if (isAnswered.current) return;
+    isAnswered.current = true;
+
     const configObject = { toValue: 0 };
 
     setBlurVisible(false);
     await springAnimation(scaleValue, configObject);
 
-    onConfirm();
+    // Close first, because the handler may open the next modal
     closeModal();
-    // Clear onConfirm to prevent it being saved and called again in case of multiple modals
-    if (
-      window.modalHandlers &&
-      window.modalHandlers.onConfirm &&
-      typeof window.modalHandlers.onConfirm === "function"
-    )
-      window.modalHandlers.onConfirm = () => {};
+    onConfirm();
   };
 
   const handleOnCancel = async () => {
+    if (isAnswered.current) return;
+    isAnswered.current = true;
+
     const configObject = { toValue: 0, speed: 60 };
 
     setBlurVisible(false);
     await springAnimation(scaleValue, configObject);
-    onCancel();
     closeModal();
+    onCancel();
   };
 
   useEffect(() => {
     const configObject = { toValue: 1 };
     springAnimation(scaleValue, configObject);
+
+    return () => {
+      isMounted.current = false;
+    };
   }, []);
 
   return (

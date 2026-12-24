@@ -149,6 +149,7 @@ function MainAppScreen() {
     >
       {modal.visible && (
         <ActionModal
+          key={modal.contentId}
           modalText={modal.modalContent.modalText}
           hasDecision={modal.modalContent.hasDecision ?? false}
         ></ActionModal>

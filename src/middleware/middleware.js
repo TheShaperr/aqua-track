@@ -9,28 +9,25 @@ const storeModalHandlers = (onConfirm, onCancel) => {
   };
 };
 
-const addDrink = async (newDrink) => {
-  try {
-    const history = await getDrinkHistory();
-    history.push(newDrink);
-    await writeAsyncStorage("drinkHistory", history);
-  } catch (error) {
-    console.error("Error in addDrink:", error);
-  }
-};
+const addDrink = (newDrink) =>
+  updateDrinkHistory((history) => [...history, newDrink]);
 
-const removeDrink = async (drinkId) => {
-  let history = await getDrinkHistory();
-  history = history.filter((drink) => drink.id !== drinkId);
-
-  if (!history) {
-    history = [];
-  }
-
-  await writeAsyncStorage("drinkHistory", history);
-};
+const removeDrink = (drinkId) =>
+  updateDrinkHistory((history) =>
+    history.filter((drink) => drink.id !== drinkId)
+  );
 
 const middleware = (store) => (next) => async (action) => {
+  // Always replace the handlers, so that a modal opened without any can never run
+  // the ones of a previous modal. Must happen before the modal gets rendered.
+  if (
+    action.type === "modal/setModalContent" ||
+    action.type === "modal/setModal"
+  ) {
+    const { onConfirm, onCancel } = action.payload.modalContent || action.payload;
+    storeModalHandlers(onConfirm, onCancel);
+  }
+
   const result = next(action); // Call the next dispatch method in the middleware chain.
   const newState = store.getState(); // Get the new state after the action is processed.
 
@@ -40,8 +37,6 @@ const middleware = (store) => (next) => async (action) => {
   const userAuthAction = actionType.startsWith("userData/setUserAuth");
   const userMetricsAction = actionType.startsWith("userData/setUserMetrics");
   const drinkHistoryAction = actionType.startsWith("drinkHistory");
-  const modalAction = actionType.startsWith("modal/setModal");
-  const modalContentAction = actionType.startsWith("modal/setModalContent");
 
   // Update AsyncStorage based on specific actions or state changes.
   if (drinkHistoryAction) {
@@ -66,23 +61,6 @@ const middleware = (store) => (next) => async (action) => {
 
   if (userAuthAction) {
     await writeAsyncStorage("userAuth", newState.userData.userAuth);
-  }
-
-  if (
-    (modalContentAction &&
-      ((actionPayload.onConfirm &&
-        typeof actionPayload.onConfirm === "function") ||
-        (actionPayload.onCancel &&
-          typeof actionPayload.onCancel === "function"))) ||
-    (modalAction &&
-      ((actionPayload.modalContent?.onConfirm &&
-        typeof actionPayload.modalContent?.onConfirm === "function") ||
-        (actionPayload.modalContent?.onCancel &&
-          typeof actionPayload.modalContent?.onCancel === "function")))
-  ) {
-    const { onConfirm, onCancel } = actionPayload.modalContent || actionPayload;
-    storeModalHandlers(onConfirm, onCancel);
-    return next({ ...action });
   }
 
   return result;
