@@ -10,6 +10,7 @@ const initialState: Modal = {
     onConfirm: () => {},
     onCancel: () => {},
   },
+  contentId: 0,
 };
 
 const modalSlice = createSlice({
@@ -21,10 +22,12 @@ const modalSlice = createSlice({
     },
     setModalContent: (state, action: PayloadAction<ModalContent>) => {
       state.modalContent = action.payload;
+      state.contentId += 1;
     },
-    setModal: (state, action: PayloadAction<Modal>) => {
+    setModal: (state, action: PayloadAction<Omit<Modal, "contentId">>) => {
       state.visible = action.payload.visible;
       state.modalContent = action.payload.modalContent;
+      state.contentId += 1;
     },
   },
 });

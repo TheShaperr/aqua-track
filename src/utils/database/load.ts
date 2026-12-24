@@ -14,8 +14,8 @@ import { UserData } from "@/models/UserData";
  *
  * This function fetches the user's document from the Firestore database
  * using the provided user ID. If the document exists, it returns the user data.
- * If the document does not exist or an error occurs, it logs an appropriate
- * message and returns null.
+ * If the document does not exist, it logs an appropriate message and returns null.
+ * A failed request is thrown, so that it can't be mistaken for a new user without data.
  *
  * @param {*} userId - Firestore ID of currently logged in user
  */
@@ -32,7 +32,7 @@ const loadUserData = async (userId: string): Promise<DocumentData | null> => {
     }
   } catch (error) {
     console.error("Error getting document:", error);
-    return null;
+    throw error;
   }
 };
 
