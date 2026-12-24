@@ -52,9 +52,9 @@ const styles = StyleSheet.create({
     left: "5%",
     flexDirection: "row",
     justifyContent: "space-between",
+    paddingHorizontal: historyBottomTextIndent / 2,
   },
   bottomText: {
-    left: historyBottomTextIndent,
     fontFamily: fontFamily.DEFAULT,
     fontSize: historyBottomFontSize,
     color: color.DARK_BLUE,

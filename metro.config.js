@@ -13,6 +13,21 @@ module.exports = (() => {
     ...resolver,
     assetExts: resolver.assetExts.filter((ext) => ext !== "svg"),
     sourceExts: [...resolver.sourceExts, "svg"],
+    /**
+     * Resolve firebase without package exports. Otherwise "@firebase/app" is
+     * bundled twice (esm and cjs) and auth is registered in the wrong copy.
+     */
+    resolveRequest: (context, moduleName, platform) => {
+      const isFirebase = /^@?firebase\//.test(moduleName);
+
+      return context.resolveRequest(
+        isFirebase
+          ? { ...context, unstable_enablePackageExports: false }
+          : context,
+        moduleName,
+        platform
+      );
+    },
   };
 
   return config;

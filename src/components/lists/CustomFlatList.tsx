@@ -5,7 +5,7 @@ interface CustomFlatListProps<T> {
   data: T[];
   rowsOfListItemsOnScreen: number;
   wrapperStyles: StyleProp<ViewStyle>;
-  renderItem: ({ item }: { item: T }) => JSX.Element;
+  renderItem: ({ item }: { item: T }) => React.JSX.Element;
   listItemStyles?: StyleProp<ViewStyle>;
   columnWrapperStyle?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;

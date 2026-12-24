@@ -41,7 +41,7 @@ jest.mock("@/hooks", () => ({
 
 const metrics = () => store.getState().userData.userMetrics;
 
-const render = async (element: JSX.Element) => {
+const render = async (element: React.JSX.Element) => {
   let screen: ReactTestRenderer | undefined;
   await act(async () => {
     screen = create(<Provider store={store}>{element}</Provider>);

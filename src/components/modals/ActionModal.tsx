@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   blurView: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   modalView: {
     width: "90%",
