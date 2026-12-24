@@ -2,7 +2,7 @@
   "expo": {
     "name": "Drinky",
     "slug": "aqua-track",
-    "version": "1.6.8",
+    "version": "1.7.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -12,7 +12,7 @@
       "usesAppleSignIn": true,
       "ascAppId": "6478781926",
       "bundleIdentifier": "com.priimetime.aquatrack",
-      "buildNumber": "1.6.8",
+      "buildNumber": "1.7.0",
       "config": {
         "usesNonExemptEncryption": false
       },
