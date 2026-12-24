@@ -1,9 +1,18 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from "@jest/globals";
 import { act } from "react-test-renderer";
 
 import { fakeFirestore } from "@/__tests__/helpers/fakeFirestore";
 import { renderHook } from "@/__tests__/helpers/renderHook";
+
+import appConfig from "../../app.json";
 
 import store from "@/store";
 import { setHistory } from "@/store/drinkHistory";
@@ -12,6 +21,7 @@ import { setModalActive, setModalContent } from "@/store/modal";
 import { setUserAuth, setUserMetrics } from "@/store/userData";
 
 import { useFirebaseAuth } from "@/hooks/useFirebaseAuth";
+import { revokeAppleToken } from "@/utils/auth";
 import { addDrinkToUserHistory } from "@/utils/database";
 import {
   initialUserAuth,
@@ -27,12 +37,14 @@ const mockAuth = {
   currentUser: null as null | {
     uid: string;
     providerData: { providerId: string }[];
+    getIdToken: () => Promise<string>;
   },
 };
 const mockSignOut = jest.fn(async () => {});
 const mockDeleteUser = jest.fn(async () => {});
 const mockReauthenticate = jest.fn(async () => {});
 const mockNavigate = jest.fn();
+let mockAppleCode: string | null = "apple-code";
 const mockCreateUser = jest.fn(async () => ({ user: { uid: "anna" } }));
 const mockSendVerification = jest.fn(async () => {});
 
@@ -48,7 +60,10 @@ jest.mock("@react-navigation/native", () => ({
 }));
 jest.mock("expo-apple-authentication", () => ({
   AppleAuthenticationScope: {},
-  signInAsync: async () => ({ identityToken: "token" }),
+  signInAsync: async () => ({
+    identityToken: "token",
+    authorizationCode: mockAppleCode,
+  }),
 }));
 jest.mock("firebase/auth", () => ({
   getAuth: () => mockAuth,
@@ -299,12 +314,110 @@ describe("account deletion", () => {
     });
   };
 
-  beforeEach(() => {
-    fakeFirestore.users[UID] = { userDrinkHistory: [drink("cloud")] };
+  const realFetch = globalThis.fetch;
+  const mockFetch = jest.fn<typeof fetch>();
+  const answer = (status: number, body: object) =>
+    ({ ok: status < 400, status, json: async () => body }) as Response;
+  const signedInWith = (providerId: string) => {
     mockAuth.currentUser = {
       uid: UID,
-      providerData: [{ providerId: "apple.com" }],
+      providerData: [{ providerId }],
+      getIdToken: async () => "id-token",
     };
+  };
+
+  beforeEach(() => {
+    fakeFirestore.users[UID] = { userDrinkHistory: [drink("cloud")] };
+    signedInWith("apple.com");
+    mockAppleCode = "apple-code";
+    mockFetch.mockReset().mockResolvedValue(answer(200, {}));
+    globalThis.fetch = mockFetch;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  it("revokes the Apple token while the account still exists", async () => {
+    mockFetch.mockImplementationOnce(async () => {
+      expect(cloudIds()).toEqual(["cloud"]);
+      expect(mockDeleteUser).not.toHaveBeenCalled();
+      return answer(200, {});
+    });
+
+    await removeAccount();
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const [url, request] = mockFetch.mock.calls[0]!;
+    expect(url).toContain("/v2/accounts:revokeToken?key=");
+    expect(request?.headers).toMatchObject({
+      "X-Ios-Bundle-Identifier": appConfig.expo.ios.bundleIdentifier,
+    });
+    expect(JSON.parse(request?.body as string)).toEqual({
+      providerId: "apple.com",
+      tokenType: "CODE",
+      token: "apple-code",
+      idToken: "id-token",
+    });
+    expect(modalText()).toBe("settings.account.accountDeleted");
+  });
+
+  it.each([
+    [
+      "is refused",
+      async () => answer(400, { error: { message: "INVALID_CODE" } }),
+    ],
+    [
+      "has no connection",
+      async () => {
+        throw new Error("Network request failed");
+      },
+    ],
+  ])("deletes the account even if the revocation %s", async (_, reply) => {
+    mockFetch.mockImplementationOnce(reply);
+
+    await removeAccount();
+
+    expect(fakeFirestore.users[UID]).toBeUndefined();
+    expect(mockDeleteUser).toHaveBeenCalledTimes(1);
+    expect(modalText()).toBe("settings.account.accountDeleted");
+  });
+
+  it("does not wait forever for the revocation", async () => {
+    jest.useFakeTimers();
+    try {
+      mockFetch.mockImplementationOnce(
+        (_, request) =>
+          new Promise((_resolve, reject) => {
+            request?.signal?.addEventListener("abort", () =>
+              reject(new Error("Aborted"))
+            );
+          })
+      );
+      const result = expect(revokeAppleToken("id", "code")).rejects.toThrow(
+        "Aborted"
+      );
+      await jest.advanceTimersByTimeAsync(10_000);
+      await result;
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("has nothing to revoke for email users and without a code", async () => {
+    mockAppleCode = null;
+    await removeAccount();
+    expect(mockDeleteUser).toHaveBeenCalledTimes(1);
+
+    signedInWith("password");
+    store.dispatch(setUserAuth({ email: "anna@example.com" }));
+    const hook = await renderHook(useFirebaseAuth);
+    await act(async () => {
+      await hook.current.firebaseRemoveAccount("Password1");
+    });
+    expect(mockDeleteUser).toHaveBeenCalledTimes(2);
+
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it("deletes the data and the account of an Apple user", async () => {
@@ -321,6 +434,7 @@ describe("account deletion", () => {
     await removeAccount();
 
     expect(cloudIds()).toEqual(["cloud"]);
+    expect(mockFetch).not.toHaveBeenCalled();
     expect(mockDeleteUser).not.toHaveBeenCalled();
     expect(modalText()).toBe("error.removeAccountErr");
   });
