@@ -1,4 +1,4 @@
-import { ms } from "react-native-size-matters";
+import { ms } from "@/utils/scaling";
 import { SCREEN_SIZE } from "../../screensize";
 import { ScreenSize } from "@/enums/maps/ScreenSize";
 

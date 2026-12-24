@@ -3,7 +3,7 @@ import { VictoryPie } from "victory-native";
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { t } from "i18next";
-import { ms } from "react-native-size-matters";
+import { ms } from "@/utils/scaling";
 
 import { color } from "@/utils/constants";
 import { formatNumber, totalDrinkQuantity } from "@/utils/helpers";

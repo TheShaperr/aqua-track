@@ -11,7 +11,7 @@ import {
 } from "react-native";
 // import * as Haptics from "expo-haptics";
 import { useRef } from "react";
-import { ms } from "react-native-size-matters";
+import { ms } from "@/utils/scaling";
 import { Circle } from "react-native-animated-spinkit";
 
 import { color, fontFamily, shadow } from "@/utils/constants";

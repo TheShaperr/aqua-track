@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 
 import { settingsList } from "@/utils/maps";
 import { headerFontSize } from "@/utils/constants/components/typography";
-import { SCREEN_SIZE } from "@/utils/constants";
+import { FORM_MAX_WIDTH, SCREEN_SIZE } from "@/utils/constants";
 import { ScreenSize } from "@/enums/maps/ScreenSize";
 
 const numberOfRows = SCREEN_SIZE === ScreenSize.SMALL ? 7 : 8;
@@ -65,7 +65,8 @@ const styles = StyleSheet.create({
   },
   settingsListWrapper: {
     width: "90%",
-    left: "5%",
+    maxWidth: FORM_MAX_WIDTH,
+    alignSelf: "center",
     flex: 1,
   },
 });

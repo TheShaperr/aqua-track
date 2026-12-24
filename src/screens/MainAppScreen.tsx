@@ -18,7 +18,7 @@ import {
   writeAsyncStorage,
 } from "@/utils/storage";
 import { requestHealthKitPermission } from "@/utils/healthkit-api";
-import { HAS_BEEN_STARTED } from "@/utils/constants";
+import { HAS_BEEN_STARTED, MIN_PADDING_TOP } from "@/utils/constants";
 
 import { type UserDataState } from "@/types/store/UserDataState";
 import { type ModalState } from "@/types/ModalState";
@@ -131,7 +131,7 @@ function MainAppScreen() {
     <View
       style={{
         flex: 1,
-        paddingTop: insets.top,
+        paddingTop: Math.max(insets.top, MIN_PADDING_TOP),
         marginBottom: insets.bottom / 2,
       }}
     >

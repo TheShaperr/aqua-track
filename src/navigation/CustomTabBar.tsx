@@ -3,11 +3,12 @@ import { TabNavigationState, ParamListBase } from "@react-navigation/native";
 import { BottomTabNavigationEventMap } from "@react-navigation/bottom-tabs";
 import { NavigationHelpers } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
-import { ScaledSheet } from "react-native-size-matters";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScaledSheet } from "@/utils/scaling";
 
 import { WaterDropButton } from "@/components/navigation";
 
-import { color, shadow, fontFamily } from "@/utils/constants";
+import { color, CONTENT_MAX_WIDTH, shadow, fontFamily } from "@/utils/constants";
 import {
   customTabBarFontSize,
   customTabBarRadius,
@@ -23,73 +24,84 @@ interface CustomTabBarProps {
 
 function CustomTabBar({ state, navigation }: CustomTabBarProps) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={[{ flexDirection: "row" }, scaledStyles.navigationBar]}>
-      {state.routes.map((route, index) => {
-        let label = "";
+    <View
+      pointerEvents="box-none"
+      style={[
+        scaledStyles.navigationBarWrapper,
+        { left: insets.left, right: insets.right },
+      ]}
+    >
+      <View style={[{ flexDirection: "row" }, scaledStyles.navigationBar]}>
+        {state.routes.map((route, index) => {
+          let label = "";
 
-        switch (route.name) {
-          case MainRouteName.Home:
-            label = t("tabBar.home");
-            break;
-          case MainRouteName.History:
-            label = t("tabBar.history");
-            break;
-        }
-
-        const isFocused = state.index === index;
-
-        const dynamicBgStyle = {
-          backgroundColor: isFocused ? color.LIGHTBLUE : color.WHITE,
-        };
-
-        const dynamicTextStyle = {
-          color: isFocused ? color.WHITE : color.LIGHTBLUE,
-        };
-
-        const onPress = () => {
-          if (!isFocused) {
-            if (route.name === DrinkRouteName.DrinkInput) {
-              navigation.navigate(DrinkRouteName.DrinkSelection); // Update the navigation target for AddDrink
-            } else {
-              navigation.navigate(route.name);
-            }
+          switch (route.name) {
+            case MainRouteName.Home:
+              label = t("tabBar.home");
+              break;
+            case MainRouteName.History:
+              label = t("tabBar.history");
+              break;
           }
-        };
 
-        // Render the WaterDropButton for the AddDrink tab
-        if (route.name === DrinkRouteName.DrinkInput) {
-          return (
-            <WaterDropButton
-              style={scaledStyles.waterDropButton as ViewStyle}
-              key={label}
-              onPress={onPress}
-            />
-          );
-        } else {
-          // Render standard button for other tabs
-          return (
-            <Pressable
-              key={label}
-              onPress={onPress}
-              style={scaledStyles.wrapper}
-            >
-              <View style={[styles.container, dynamicBgStyle]}>
-                <Text
-                  style={[
-                    scaledStyles.text,
-                    dynamicTextStyle,
-                    { fontSize: customTabBarFontSize },
-                  ]}
-                >
-                  {label}
-                </Text>
-              </View>
-            </Pressable>
-          );
-        }
-      })}
+          const isFocused = state.index === index;
+
+          const dynamicBgStyle = {
+            backgroundColor: isFocused ? color.LIGHTBLUE : color.WHITE,
+          };
+
+          const dynamicTextStyle = {
+            color: isFocused ? color.WHITE : color.LIGHTBLUE,
+          };
+
+          const onPress = () => {
+            if (!isFocused) {
+              if (route.name === DrinkRouteName.DrinkInput) {
+                navigation.navigate(DrinkRouteName.DrinkSelection); // Update the navigation target for AddDrink
+              } else {
+                navigation.navigate(route.name);
+              }
+            }
+          };
+
+          // Render the WaterDropButton for the AddDrink tab
+          if (route.name === DrinkRouteName.DrinkInput) {
+            return (
+              <WaterDropButton
+                style={scaledStyles.waterDropButton as ViewStyle}
+                key={label}
+                onPress={onPress}
+              />
+            );
+          } else {
+            // Render standard button for other tabs
+            return (
+              <Pressable
+                key={label}
+                onPress={onPress}
+                style={scaledStyles.wrapper}
+              >
+                <View style={[styles.container, dynamicBgStyle]}>
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    style={[
+                      scaledStyles.text,
+                      dynamicTextStyle,
+                      { fontSize: customTabBarFontSize },
+                    ]}
+                  >
+                    {label}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          }
+        })}
+      </View>
     </View>
   );
 }
@@ -101,15 +113,18 @@ const scaledStyles = ScaledSheet.create({
     flex: 1,
     padding: "9@ms",
   },
-  navigationBar: {
+  navigationBarWrapper: {
     position: "absolute",
     bottom: "10@ms",
-    left: "5%",
+    alignItems: "center",
+  },
+  navigationBar: {
     backgroundColor: color.WHITE,
     ...shadow,
     borderRadius: customTabBarRadius,
     height: "60@ms",
     width: "90%",
+    maxWidth: CONTENT_MAX_WIDTH,
   },
   text: {
     fontFamily: fontFamily.DEFAULT,

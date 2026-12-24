@@ -2,12 +2,16 @@
 declare module "react-test-renderer" {
   import { ComponentType, ReactElement } from "react";
 
-  export interface ReactTestInstance {
-    findAllByType<P>(type: ComponentType<P>): { props: P }[];
+  export interface ReactTestInstance<P = Record<string, unknown>> {
+    type: unknown;
+    props: P;
+    parent: ReactTestInstance | null;
+    findAllByType<P>(type: ComponentType<P>): ReactTestInstance<P>[];
   }
 
   export interface ReactTestRenderer {
     root: ReactTestInstance;
+    update(element: ReactElement): void;
     unmount(): void;
   }
 

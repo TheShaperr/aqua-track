@@ -2,7 +2,7 @@ import { View, Image, StyleSheet, Animated, Pressable } from "react-native";
 import { useRef } from "react";
 import { useNavigation, ParamListBase } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { ScaledSheet } from "react-native-size-matters";
+import { ScaledSheet } from "@/utils/scaling";
 
 import { PrimaryText } from "@/components/texts";
 

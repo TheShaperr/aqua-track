@@ -2,7 +2,7 @@ import { StyleSheet, View, Text } from "react-native";
 import { useState } from "react";
 import { getAuth, sendPasswordResetEmail } from "firebase/auth";
 import { useTranslation } from "react-i18next";
-import { ScaledSheet } from "react-native-size-matters";
+import { ScaledSheet } from "@/utils/scaling";
 
 import { CustomTextField } from "@/components/input";
 import { PrimaryText } from "@/components/texts";

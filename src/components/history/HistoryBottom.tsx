@@ -1,8 +1,9 @@
 import { View, Text, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
+import { EdgeInsets } from "react-native-safe-area-context";
 
-import { color, fontFamily } from "@/utils/constants";
+import { color, CONTENT_MAX_WIDTH, fontFamily } from "@/utils/constants";
 import {
   historyBottomFontSize,
   historyBottomLineBorderTopWidth,
@@ -12,11 +13,16 @@ import {
 
 import { useDisplayUnits } from "@/hooks";
 
+interface HistoryBottomProps {
+  totalDrinkQuantityToday: number;
+  /** Space beside the content, which the line covers as well */
+  insets: EdgeInsets;
+}
+
 function HistoryBottom({
   totalDrinkQuantityToday,
-}: {
-  totalDrinkQuantityToday: number;
-}) {
+  insets,
+}: HistoryBottomProps) {
   const { t } = useTranslation();
 
   const { displayVolumeUnit } = useDisplayUnits();
@@ -25,6 +31,7 @@ function HistoryBottom({
     <>
       <LinearGradient
         colors={[color.GRADIENT_LIGHTER_BLUE, color.GRADIENT_DARKER_BLUE]}
+        style={{ marginLeft: -insets.left, marginRight: -insets.right }}
       >
         <View style={styles.bottomLine}></View>
       </LinearGradient>
@@ -49,7 +56,8 @@ const styles = StyleSheet.create({
   },
   bottomSection: {
     width: "90%",
-    left: "5%",
+    maxWidth: CONTENT_MAX_WIDTH,
+    alignSelf: "center",
     flexDirection: "row",
     justifyContent: "space-between",
     paddingHorizontal: historyBottomTextIndent / 2,

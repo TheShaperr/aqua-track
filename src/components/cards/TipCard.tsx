@@ -9,7 +9,7 @@ import {
   DimensionValue,
 } from "react-native";
 
-import { color, fontFamily } from "@/utils/constants";
+import { color, FORM_MAX_WIDTH, fontFamily } from "@/utils/constants";
 import { animatedScaleValue, springAnimation } from "@/utils/animations";
 import { tipCardBorderRadius } from "@/utils/constants/components/cards";
 
@@ -83,6 +83,7 @@ const styles = StyleSheet.create({
   baseCard: {
     justifyContent: "center",
     alignItems: "center",
+    maxWidth: FORM_MAX_WIDTH,
     padding: "5%",
   },
   baseText: {

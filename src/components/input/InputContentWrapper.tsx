@@ -1,5 +1,5 @@
 import { View, ViewStyle } from "react-native";
-import { ms } from "react-native-size-matters";
+import { ms } from "@/utils/scaling";
 
 interface InputContentWrapperProps {
   children: React.ReactNode;

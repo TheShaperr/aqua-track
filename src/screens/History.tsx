@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 import { useNavigation, ParamListBase } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SettingsButton } from "@/components/buttons";
 import { HistoryItem, HistoryBottom } from "@/components/history";
@@ -11,7 +12,8 @@ import { CustomFlatList } from "@/components/lists";
 
 import { MainRouteName } from "@/enums/routes/MainRouteName";
 
-import { ONE_MIN, SCREEN_SIZE } from "@/utils/constants";
+import { CONTENT_MAX_WIDTH, ONE_MIN, SCREEN_SIZE } from "@/utils/constants";
+import { historyItemMinHeight } from "@/utils/constants/components/history";
 import { headerFontSize } from "@/utils/constants/components/typography";
 
 import { useDisplayUnits, usePeriodicRerender, useTodaysDrinks } from "@/hooks";
@@ -21,6 +23,7 @@ const numberOfRows = SCREEN_SIZE === ScreenSize.SMALL ? 4 : 5;
 
 function History() {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
 
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const drinkHistory = useTodaysDrinks();
@@ -57,6 +60,7 @@ function History() {
       <CustomFlatList
         data={drinkHistory}
         rowsOfListItemsOnScreen={numberOfRows}
+        minItemHeight={historyItemMinHeight}
         wrapperStyles={styles.listWrapper}
         renderItem={({ item }) => (
           <HistoryItem
@@ -69,6 +73,7 @@ function History() {
       <View style={styles.bottomWrapper}>
         <HistoryBottom
           totalDrinkQuantityToday={totalDrinkQuantityToday}
+          insets={insets}
         ></HistoryBottom>
       </View>
     </GradientWrapper>
@@ -102,7 +107,8 @@ const styles = StyleSheet.create({
   },
   listWrapper: {
     width: "90%",
-    left: "5%",
+    maxWidth: CONTENT_MAX_WIDTH,
+    alignSelf: "center",
     height: "55%",
     bottom: "25%",
     position: "absolute",

@@ -1,6 +1,6 @@
 import { View, StyleSheet, Text } from "react-native";
 import { useState } from "react";
-import { ms } from "react-native-size-matters";
+import { ms } from "@/utils/scaling";
 
 import { t } from "i18next";
 

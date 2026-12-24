@@ -7,7 +7,7 @@ import {
   ViewStyle,
   TextStyle,
 } from "react-native";
-import { ms, ScaledSheet } from "react-native-size-matters";
+import { ms, ScaledSheet } from "@/utils/scaling";
 
 import { CustomTextFieldInputType } from "@/enums/CustomTextFieldInputType";
 
@@ -161,9 +161,9 @@ function CustomTextField({
             styles.textInput,
             {
               textAlign,
-              width: append ? "65%" : "90%",
               color: inputColor ?? color.DARK_BLUE,
             },
+            append ? styles.textInputWithAppend : styles.textInputAlone,
           ]}
           autoCapitalize={
             keyboardType === CustomTextFieldInputType.Email
@@ -182,7 +182,9 @@ function CustomTextField({
         ></TextInput>
         {append && (
           <View style={styles.appendWrapper}>
-            <Text style={styles.append}>{append}</Text>
+            <Text numberOfLines={1} style={styles.append}>
+              {append}
+            </Text>
           </View>
         )}
       </View>
@@ -205,7 +207,7 @@ const scaledStyles = ScaledSheet.create({
 const styles = StyleSheet.create({
   appendWrapper: {
     height: "100%",
-    width: "25%",
+    minWidth: "25%",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -214,6 +216,12 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.DEFAULT,
     color: color.DARK_BLUE,
     fontSize: paragraphMediumFontSize,
+  },
+  textInputAlone: {
+    width: "90%",
+  },
+  textInputWithAppend: {
+    flex: 1,
   },
   textInput: {
     height: "100%",

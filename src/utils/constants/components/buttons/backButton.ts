@@ -1,5 +1,5 @@
 import { StyleProp, TextStyle, ViewStyle } from "react-native";
-import { ms } from "react-native-size-matters";
+import { ms } from "@/utils/scaling";
 
 import { FONT_SIZE_22, FONT_SIZE_26, SCREEN_SIZE } from "@/utils/constants";
 

@@ -11,6 +11,7 @@ interface CustomFlatListProps<T> {
   contentContainerStyle?: StyleProp<ViewStyle>;
   numColumns?: number;
   verticalSpacingOffset?: number;
+  minItemHeight?: number;
 }
 
 /**
@@ -25,6 +26,7 @@ interface CustomFlatListProps<T> {
  * @param contentContainerStyle - styles applied to the FlatList's contentContainerStyle prop
  * @param numColumns - number of columns to display in the FlatList. Defaults to 1 (single-column list)
  * @param verticalSpacingOffset - vertical spacing (in pixels) to adjust the height offset of each list item (ignore except when you use spacing between your items)
+ * @param minItemHeight - items do not get lower than this, fewer rows fit on short screens then
  *
  * @returns a JSX element that renders a list of items with the specified styles and layout properties
  *
@@ -59,6 +61,7 @@ function CustomFlatList<T>({
   contentContainerStyle,
   numColumns = 1,
   verticalSpacingOffset = 0,
+  minItemHeight = 0,
 }: CustomFlatListProps<T>) {
   const [flatListHeight, setFlatListHeight] = useState(0);
 
@@ -73,6 +76,7 @@ function CustomFlatList<T>({
       <FlatList
         alwaysBounceVertical={false}
         showsVerticalScrollIndicator={false}
+        key={numColumns} // The number of columns cannot change in a FlatList
         numColumns={numColumns}
         contentContainerStyle={contentContainerStyle}
         columnWrapperStyle={columnWrapperStyle}
@@ -81,9 +85,11 @@ function CustomFlatList<T>({
           <View
             style={[
               {
-                height:
+                height: Math.max(
                   flatListHeight * (1 / rowsOfListItemsOnScreen) -
-                  verticalSpacingOffset,
+                    verticalSpacingOffset,
+                  minItemHeight
+                ),
               },
               listItemStyles,
             ]}

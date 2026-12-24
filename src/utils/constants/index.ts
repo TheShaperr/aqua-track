@@ -1,5 +1,6 @@
 export * from "./drinks";
 export * from "./screensize";
+export * from "./layout";
 export * from "./themes";
 export * from "./fontSizes";
 export * from "./numbers";

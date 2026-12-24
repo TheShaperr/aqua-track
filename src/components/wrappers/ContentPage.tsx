@@ -4,6 +4,7 @@ import { GradientWrapper } from "@/components/wrappers/GradientWrapper";
 import { BackButton } from "@/components/buttons";
 import { PrimaryText } from "@/components/texts";
 
+import { FORM_MAX_WIDTH } from "@/utils/constants";
 import { headerFontSize } from "@/utils/constants/components/typography";
 
 interface ContentPageProps {
@@ -22,7 +23,7 @@ function ContentPage({ title, children }: ContentPageProps) {
           {title}
         </PrimaryText>
       </View>
-      <ScrollView alwaysBounceVertical={false}>
+      <ScrollView alwaysBounceVertical={false} automaticallyAdjustKeyboardInsets>
         <View style={styles.wrapper}>{children}</View>
       </ScrollView>
     </GradientWrapper>
@@ -44,8 +45,9 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     width: "90%",
+    maxWidth: FORM_MAX_WIDTH,
     height: "100%",
-    left: "5%",
+    alignSelf: "center",
   },
   titleWrapper: {
     height: "10%",

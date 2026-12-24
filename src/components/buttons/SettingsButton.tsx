@@ -1,7 +1,7 @@
 import { Pressable, Animated, View, StyleSheet } from "react-native";
 import { useRef } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { ms } from "react-native-size-matters";
+import { ms } from "@/utils/scaling";
 
 import { animateButtonPress, animatedScaleValue } from "@/utils/animations";
 import { color, shadow } from "@/utils/constants";

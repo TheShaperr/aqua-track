@@ -3,12 +3,12 @@ import { BlurView } from "expo-blur";
 import { useRef, useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { ScaledSheet } from "react-native-size-matters";
+import { ScaledSheet } from "@/utils/scaling";
 
 import { PrimaryText } from "@/components/texts";
 import { PrimaryButton } from "@/components/buttons";
 
-import { color, shadow } from "@/utils/constants";
+import { color, FORM_MAX_WIDTH, shadow } from "@/utils/constants";
 import { actionModalRadius } from "@/utils/constants/components";
 import { animatedScaleValue, springAnimation } from "@/utils/animations";
 import {
@@ -152,6 +152,7 @@ const styles = StyleSheet.create({
   },
   modalView: {
     width: "90%",
+    maxWidth: FORM_MAX_WIDTH,
     backgroundColor: "white",
     justifyContent: "center",
     alignItems: "center",

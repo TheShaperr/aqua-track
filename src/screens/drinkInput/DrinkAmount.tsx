@@ -11,7 +11,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import ReactNativeHapticFeedback from "react-native-haptic-feedback";
 import { useTranslation } from "react-i18next";
 
-import { inputDrinkConfig } from "@/utils/constants";
+import { FORM_MAX_WIDTH, inputDrinkConfig } from "@/utils/constants";
 import { animatedScaleValue } from "@/utils/animations";
 import { drinkAmountSensitivity } from "@/utils/constants/components/drinks";
 import { headerFontSize } from "@/utils/constants/components/typography";
@@ -204,7 +204,8 @@ const styles = StyleSheet.create({
   buttonWrapper: {
     height: "15%",
     width: "90%",
-    left: "5%",
+    maxWidth: FORM_MAX_WIDTH,
+    alignSelf: "center",
     justifyContent: "center",
     alignItems: "center",
   },

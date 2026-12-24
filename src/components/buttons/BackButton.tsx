@@ -1,5 +1,5 @@
 import { Pressable, Text, Animated, StyleSheet } from "react-native";
-import { ms } from "react-native-size-matters";
+import { ms } from "@/utils/scaling";
 import { useRef } from "react";
 import { StackActions, useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
