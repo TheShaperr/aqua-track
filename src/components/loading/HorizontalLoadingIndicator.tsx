@@ -1,7 +1,7 @@
 import { color } from "@/utils/constants";
 import { useEffect } from "react";
 import { View, Animated } from "react-native";
-import { ScaledSheet } from "react-native-size-matters";
+import { ScaledSheet } from "@/utils/scaling";
 
 interface HorizontalLoadingIndicatorProps {
   duration: number;

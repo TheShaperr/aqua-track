@@ -1,6 +1,6 @@
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { ScaledSheet } from "react-native-size-matters";
+import { ScaledSheet } from "@/utils/scaling";
 
 import { PrimaryButton } from "@/components/buttons/PrimaryButton";
 import { CustomTextField } from "@/components/input";

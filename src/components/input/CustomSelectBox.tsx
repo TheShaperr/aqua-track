@@ -1,6 +1,6 @@
 import { StyleSheet, View, Text, Pressable } from "react-native";
 import { useEffect, useState } from "react";
-import { ms, ScaledSheet } from "react-native-size-matters";
+import { ms, ScaledSheet } from "@/utils/scaling";
 
 import { color, fontFamily, inputFieldHeight } from "@/utils/constants";
 import { paragraphMediumFontSize } from "@/utils/constants/components/typography";

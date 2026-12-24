@@ -1,53 +1,57 @@
-import { View, StyleSheet } from "react-native";
+import {
+  LayoutChangeEvent,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { VictoryPie } from "victory-native";
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { t } from "i18next";
-import { ms } from "react-native-size-matters";
 
-import { color } from "@/utils/constants";
-import { formatNumber, totalDrinkQuantity } from "@/utils/helpers";
-import { paragraphVerySmallFontSize } from "@/utils/constants/components/typography";
+import { PrimaryText } from "@/components/texts";
+
+import { color, CONTENT_MAX_WIDTH, fontFamily } from "@/utils/constants";
+import { getDrinkShares } from "@/utils/drinkShares";
+import {
+  paragraphLargeFontSize,
+  paragraphSmallFontSize,
+  paragraphVerySmallFontSize,
+} from "@/utils/constants/components/typography";
 import {
   pieCornerRadius,
-  pieDimensions,
   pieInnerRadius,
-  pieLabelRadius,
+  pieLabelMinPercent,
+  pieLegendDotSize,
+  pieLegendGap,
+  pieLegendMaxRows,
+  pieMaxDiameter,
+  piePadAngle,
 } from "@/utils/constants/components/pieChart";
-import { drinkTypeList } from "@/utils/maps";
 
-import { DrinkHistoryItem } from "@/models/DrinkHistoryItem";
-import { useTodaysDrinks } from "@/hooks";
+import { useDisplayUnits, useTodaysDrinks } from "@/hooks";
 
 function Statistics() {
   const drinkHistory = useTodaysDrinks();
+  const { displayRoundedVolume, displayVolumeUnit } = useDisplayUnits();
+  const { width, height } = useWindowDimensions();
+  const [diameter, setDiameter] = useState(0);
   const [_, setIsFocused] = useState(false); // State to trigger rerender
 
-  const reducedDrinkHistory: DrinkHistoryItem[] = Object.values(
-    drinkHistory.reduce<Record<number, DrinkHistoryItem>>((acc, item) => {
-      const existingItem = acc[item.typeID];
-      if (!existingItem) {
-        acc[item.typeID] = { ...item };
-      } else {
-        existingItem.quantity += item.quantity;
-      }
-      return acc;
-    }, {})
+  const isLandscape = width > height;
+  const radius = diameter / 2;
+
+  const shares = getDrinkShares(drinkHistory);
+  const totalQuantity = drinkHistory.reduce(
+    (acc, { quantity }) => acc + displayRoundedVolume(quantity),
+    0
   );
 
-  // Map color and label properties via drinkTypeList
-  const drinkTypeMap = Object.fromEntries(drinkTypeList.map(item => [item.typeID, item]));
-
-  // Map slice color via drinkTypeList
-  const sliceColor = reducedDrinkHistory.map(item => drinkTypeMap[item.typeID]?.color ?? color.BLACK);
-
-  /**
-   * Prepare the data for the pie chart, including labels.
-   */
-  const graphicsData = reducedDrinkHistory.map(item => ({
-    x: t(drinkTypeMap[item.typeID]?.label ?? ""), 
-    y: (item.quantity / totalDrinkQuantity(drinkHistory)) * 100,
-  }));
+  /** The pie takes the room which the legend leaves */
+  const handleOnLayout = ({ nativeEvent }: LayoutChangeEvent) => {
+    const { width, height } = nativeEvent.layout;
+    setDiameter(Math.min(width, height, pieMaxDiameter));
+  };
 
   // Update state when screen is focused
   useFocusEffect(
@@ -58,30 +62,82 @@ function Statistics() {
   );
 
   return (
-    <View style={styles.wrapper}>
-      <View style={styles.pieChartWrapper}>
-        <VictoryPie
-          padAngle={10}
-          animate={{ easing: "exp", duration: 150 }}
-          data={graphicsData}
-          width={pieDimensions}
-          height={pieDimensions}
-          colorScale={sliceColor}
-          innerRadius={pieInnerRadius}
-          labelRadius={pieLabelRadius}
-          cornerRadius={pieCornerRadius}
-          labels={({ datum }) =>
-            `${Math.min(formatNumber(datum.y), 100)}% ${datum.x}`
-          }
-          style={{
-            labels: {
-              fontFamily: "Chewy-Regular",
-              fill: color.DARK_BLUE,
-              fontSize: paragraphVerySmallFontSize,
-              padding: ms(16),
-            },
-          }}
-        />
+    <View style={[styles.wrapper, isLandscape && styles.wrapperLandscape]}>
+      <View style={styles.pieWrapper} onLayout={handleOnLayout}>
+        {diameter > 0 && (
+          <VictoryPie
+            animate={{ easing: "exp", duration: 150 }}
+            data={shares.map(({ label, percent }) => ({
+              x: label,
+              y: percent,
+            }))}
+            colorScale={shares.map((share) => share.color)}
+            width={diameter}
+            height={diameter}
+            padding={0}
+            radius={radius}
+            innerRadius={radius * pieInnerRadius}
+            labelRadius={(radius * (1 + pieInnerRadius)) / 2}
+            cornerRadius={radius * pieCornerRadius}
+            padAngle={shares.length > 1 ? piePadAngle : 0}
+            labels={({ datum }) =>
+              Math.round(datum.y) >= pieLabelMinPercent
+                ? `${Math.round(datum.y)}%`
+                : ""
+            }
+            style={{
+              labels: {
+                fontFamily: fontFamily.DEFAULT,
+                fill: color.DARK_BLUE,
+                fontSize: paragraphSmallFontSize,
+                textAnchor: "middle",
+                verticalAnchor: "middle",
+              },
+            }}
+          />
+        )}
+        <View style={styles.total}>
+          <View style={{ width: diameter * pieInnerRadius * 0.8 }}>
+            <PrimaryText
+              textAlign="center"
+              numberOfLines={1}
+              fontSize={paragraphLargeFontSize}
+              color={color.BLUE}
+            >
+              {`${totalQuantity} ${t(displayVolumeUnit())}`}
+            </PrimaryText>
+            <PrimaryText
+              textAlign="center"
+              numberOfLines={2}
+              fontSize={paragraphVerySmallFontSize}
+            >
+              {t("history.todayTotal")}
+            </PrimaryText>
+          </View>
+        </View>
+      </View>
+      <View style={[styles.legend, isLandscape && styles.legendLandscape]}>
+        {shares.map(({ typeID, label, percent, color: backgroundColor }) => (
+          <View
+            key={typeID}
+            style={[
+              styles.legendItem,
+              isLandscape &&
+                shares.length <= pieLegendMaxRows &&
+                styles.legendItemFullWidth,
+            ]}
+          >
+            <View style={[styles.legendDot, { backgroundColor }]} />
+            <View style={styles.legendLabel}>
+              <PrimaryText numberOfLines={1} fontSize={paragraphSmallFontSize}>
+                {t(label)}
+              </PrimaryText>
+            </View>
+            <PrimaryText fontSize={paragraphSmallFontSize} color={color.BLUE}>
+              {`${Math.max(Math.round(percent), 1)}%`}
+            </PrimaryText>
+          </View>
+        ))}
       </View>
     </View>
   );
@@ -92,13 +148,52 @@ export { Statistics };
 const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
+    width: "100%",
+    maxWidth: CONTENT_MAX_WIDTH,
+  },
+  wrapperLandscape: {
+    flexDirection: "row",
+    alignItems: "center",
+    columnGap: pieLegendGap * 4,
+  },
+  pieWrapper: {
+    flex: 1,
+    alignSelf: "stretch",
+    marginTop: pieLegendGap,
     alignItems: "center",
     justifyContent: "center",
   },
-  pieChartWrapper: {
-    width: "100%",
-    height: "100%", // Adjusted to occupy full height since legend is removed
-    justifyContent: "center",
+  total: {
+    ...StyleSheet.absoluteFill,
     alignItems: "center",
+    justifyContent: "center",
+  },
+  legend: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: pieLegendGap / 2,
+    paddingTop: pieLegendGap * 2,
+  },
+  legendLandscape: {
+    flex: 1,
+    paddingTop: 0,
+  },
+  legendItem: {
+    width: "47%",
+    flexDirection: "row",
+    alignItems: "center",
+    columnGap: pieLegendGap,
+  },
+  legendItemFullWidth: {
+    width: "100%",
+  },
+  legendDot: {
+    width: pieLegendDotSize,
+    height: pieLegendDotSize,
+    borderRadius: pieLegendDotSize / 2,
+  },
+  legendLabel: {
+    flex: 1,
   },
 });

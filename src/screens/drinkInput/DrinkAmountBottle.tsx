@@ -1,20 +1,26 @@
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, useWindowDimensions } from "react-native";
 
 import { shadow, color } from "@/utils/constants";
 import {
   drinkAmountBorderWidth,
   drinkAmountRadius,
 } from "@/utils/constants/components/drinks";
-import { ScaledSheet } from "react-native-size-matters";
+import { ScaledSheet } from "@/utils/scaling";
 
 interface DrinkAmountBottleProps {
   heightVal: number;
   liquidColor: string;
 }
 
+/** Stays a bottle on short and wide windows as well */
+const getMaxWidth = (windowHeight: number) =>
+  Math.min(400, windowHeight * 0.31);
+
 function DrinkAmountBottle({ heightVal, liquidColor }: DrinkAmountBottleProps) {
+  const { height } = useWindowDimensions();
+
   return (
-    <View style={styles.glass}>
+    <View style={[styles.glass, { maxWidth: getMaxWidth(height) }]}>
       <View
         style={[
           scaledStyles.liquid,
@@ -42,7 +48,6 @@ const styles = StyleSheet.create({
   glass: {
     ...shadow,
     width: "60%",
-    maxWidth: 400,
     height: "90%",
     borderColor: color.DARK_BLUE,
     borderBottomWidth: drinkAmountBorderWidth,

@@ -1,9 +1,10 @@
 import { useRef } from "react";
-import { View, StyleSheet, Animated } from "react-native";
+import { View, StyleSheet, Animated, useWindowDimensions } from "react-native";
 import { useNavigation, ParamListBase } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
-import { ms, ScaledSheet } from "react-native-size-matters";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ms, ScaledSheet } from "@/utils/scaling";
 
 import { PrimaryText } from "@/components/texts";
 import { CardButton, BackButton } from "@/components/buttons";
@@ -13,21 +14,23 @@ import { CustomFlatList } from "@/components/lists";
 import { drinkTypeList } from "@/utils/maps";
 import { animatedScaleValue } from "@/utils/animations";
 import { headerFontSize } from "@/utils/constants/components/typography";
-import { screenWidth, SCREEN_SIZE } from "@/utils/constants";
+import { WIDE_WINDOW_WIDTH } from "@/utils/constants";
 
 import { DrinkItem } from "@/models/DrinkItem";
 
 import { DrinkRouteName } from "@/enums/routes/DrinkRouteName";
-import { ScreenSize } from "@/enums/maps/ScreenSize";
 
-const numColumns = 2; // Number of columns for the flatlist
-const numberOfRows = SCREEN_SIZE === ScreenSize.LARGE ? 6 : 5; // Number of rows for the flatlist
+const numberOfRows = 5; // Number of rows for the flatlist
 const spacing = ms(12); // Spacing for the flatlist items in pixels
-
-const itemWidth = (screenWidth - spacing * (numColumns + 1)) / numColumns;
 
 function DrinkSelection() {
   const { t } = useTranslation();
+  const window = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const width = window.width - insets.left - insets.right;
+
+  const numColumns = width >= WIDE_WINDOW_WIDTH ? 3 : 2; // Number of columns for the flatlist
+  const itemWidth = (width - spacing * (numColumns + 1)) / numColumns;
 
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
 
@@ -111,7 +114,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing / 2,
   },
   columnWrapper: {
-    justifyContent: "space-between",
+    columnGap: spacing,
     paddingHorizontal: spacing / 2,
   },
 });
