@@ -35,7 +35,7 @@ import {
   syncSavedChangesToDatabase,
   updateUserData,
 } from "@/utils/database";
-import { clearAuthData, saveAuthData } from "@/utils/auth";
+import { clearAuthData, revokeAppleToken, saveAuthData } from "@/utils/auth";
 import { useResetApp } from "@/utils/store";
 
 import {
@@ -508,7 +508,11 @@ function useFirebaseAuth(): {
     }
   };
 
-  const reauthenticateUser = async (providerId: string, password?: string) => {
+  /** Returns the authorization code of the new login for Apple users */
+  const reauthenticateUser = async (
+    providerId: string,
+    password?: string
+  ): Promise<string | null> => {
     const user = auth.currentUser;
 
     if (!user) throw new Error("No authenticated user found");
@@ -522,7 +526,8 @@ function useFirebaseAuth(): {
         password
       );
 
-      return reauthenticateWithCredential(user, credentials);
+      await reauthenticateWithCredential(user, credentials);
+      return null;
     } else if (providerId === "apple.com") {
       const appleCredentials = await signInAsync({
         requestedScopes: [
@@ -538,7 +543,8 @@ function useFirebaseAuth(): {
         idToken: appleCredentials.identityToken,
       });
 
-      return reauthenticateWithCredential(user, credential);
+      await reauthenticateWithCredential(user, credential);
+      return appleCredentials.authorizationCode;
     }
 
     throw new Error("Unsupported provider for reauthentication");
@@ -560,7 +566,17 @@ function useFirebaseAuth(): {
         throw new Error("No user or provider data found");
 
       const providerId = user.providerData[0].providerId;
-      await reauthenticateUser(providerId, password);
+      const appleCode = await reauthenticateUser(providerId, password);
+
+      // Needs the account, so it has to happen before the deletion
+      if (appleCode) {
+        try {
+          await revokeAppleToken(await user.getIdToken(), appleCode);
+        } catch (error) {
+          // The user's wish to delete the account is more important
+          console.error("Error revoking the Apple token:", error);
+        }
+      }
 
       // Delete user data from firestore
       const userDocRef = doc(firestore, "users", user.uid);
