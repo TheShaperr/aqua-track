@@ -33,9 +33,6 @@ import { useDisplayUnits, useModal, useSelectBoxItems } from "@/hooks";
 function ProfileSettings() {
   const { t } = useTranslation();
 
-  const { displayVolumeWithUnit, displayRoundedWeight, displayWeightUnit } =
-    useDisplayUnits();
-
   const popAction = StackActions.pop(1);
   const navigation = useNavigation();
   const dispatch = useDispatch();
@@ -47,6 +44,9 @@ function ProfileSettings() {
 
   const [metricObject, setMetricObject] = useState(userMetrics);
 
+  const { displayVolumeWithUnit, displayRoundedWeight, displayWeightUnit } =
+    useDisplayUnits(metricObject.measurementSystem);
+
   const {
     genderSelectBoxItems,
     measurementSystemSelectBoxItems,
@@ -56,23 +56,21 @@ function ProfileSettings() {
   useEffect(() => {
     /* Recalculate daily water intake when weight or exercise level changes
       to make sure it is always up to date */
-    recalculateDailyWaterIntakeInMl();
+    const dailyHydrationGoal = getDailyWaterIntakeInMl();
+    if (dailyHydrationGoal !== userMetrics.dailyHydrationGoal) {
+      dispatch(setUserMetrics({ dailyHydrationGoal }));
+    }
   }, []);
 
-  const recalculateDailyWaterIntakeInMl = () => {
-    let dailyHydrationGoalInMl = initialUserMetrics.dailyHydrationGoal;
-
+  const getDailyWaterIntakeInMl = () => {
     if (metricObject.weight && metricObject.exerciseLvl) {
-      dailyHydrationGoalInMl = calculateDailyHydrationGoalInMl(
+      return calculateDailyHydrationGoalInMl(
         metricObject.weight,
         metricObject.exerciseLvl
       );
     }
 
-    const updatedMetrics: Partial<UserMetrics> = {
-      dailyHydrationGoal: dailyHydrationGoalInMl,
-    };
-    dispatch(setUserMetrics(updatedMetrics));
+    return initialUserMetrics.dailyHydrationGoal;
   };
 
   const handleOnChange = <T extends keyof UserMetrics>(
@@ -94,8 +92,12 @@ function ProfileSettings() {
       });
       return;
     }
-    dispatch(setUserMetrics(metricObject));
-    recalculateDailyWaterIntakeInMl();
+    dispatch(
+      setUserMetrics({
+        ...metricObject,
+        dailyHydrationGoal: getDailyWaterIntakeInMl(),
+      })
+    );
     navigation.dispatch(popAction);
   };
 

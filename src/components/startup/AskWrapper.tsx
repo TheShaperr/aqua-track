@@ -180,14 +180,14 @@ function AskWrapper({
     let valueToStore = input;
 
     /**
-     * Convert weight input to kg if the user is using the imperial system
-     * to ensure proper storage in the redux store and in the database
+     * Always store the weight as a number in kg, to ensure proper
+     * storage in the redux store and in the database
      */
-    if (
-      inputType === FormInputType.Weight &&
-      measurementSystem === MeasurementSystem.Imperial
-    ) {
-      valueToStore = convertWeightInputToKg(String(input), measurementSystem);
+    if (inputType === FormInputType.Weight) {
+      valueToStore = convertWeightInputToKg(
+        String(input),
+        measurementSystem || MeasurementSystem.Metric
+      );
     }
 
     if (inputType === FormInputType.Username) {
