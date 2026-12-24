@@ -5,22 +5,26 @@ import { MeasurementSystem } from "@/enums/settings/MeasurementSystem";
 
 import { type UserDataState } from "@/types/store/UserDataState";
 
-import {
-  AVOIRDUPOIS_OUNCE_FACTOR,
-  AVOIRDUPOIS_POUND_FACTOR,
-} from "@/utils/constants";
+import { AVOIRDUPOIS_POUND_FACTOR, FLUID_OUNCE_FACTOR } from "@/utils/constants";
 import { formatNumber } from "@/utils/helpers";
 
-function useDisplayUnits() {
+/**
+ * Custom hook to convert and format volumes and weights for the display.
+ *
+ * @param unsavedMeasurementSystem - use this measurement system instead of the
+ * saved one, e.g. while the user is still editing the profile
+ */
+function useDisplayUnits(unsavedMeasurementSystem?: MeasurementSystem | null) {
   const { t } = useTranslation();
 
-  const measurementSystem = useSelector(
+  const savedMeasurementSystem = useSelector(
     (state: UserDataState) => state.userData.userMetrics.measurementSystem
   );
+  const measurementSystem = unsavedMeasurementSystem ?? savedMeasurementSystem;
 
   const displayVolume = (volume: number) => {
     if (measurementSystem === MeasurementSystem.Imperial) {
-      return volume / AVOIRDUPOIS_OUNCE_FACTOR;
+      return volume / FLUID_OUNCE_FACTOR;
     } else {
       return volume;
     }

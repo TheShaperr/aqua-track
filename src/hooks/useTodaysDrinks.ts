@@ -6,8 +6,6 @@ import { type DrinkHistoryState } from "@/types/DrinkHistoryState";
 
 import { DrinkHistoryItem } from "@/models/DrinkHistoryItem";
 
-import { ONE_DAY } from "@/utils/constants";
-
 /**
  * Custom hook to filter and return today's drinks from the drink history.
  *
@@ -31,12 +29,20 @@ function useTodaysDrinks() {
     return date.getTime();
   };
 
+  /** Not simply 24 hours later, because days are longer or shorter when the clocks change */
+  const getStartOfTomorrow = () => {
+    const date = new Date();
+    date.setHours(24, 0, 0, 0);
+    return date.getTime();
+  };
+
   const updateTodaysDrinks = () => {
     const startOfToday = getStartOfToday();
+    const startOfTomorrow = getStartOfTomorrow();
     const filteredDrinks = drinkHistory.filter(
       (drink) =>
         new Date(drink.date).getTime() >= startOfToday &&
-        new Date(drink.date).getTime() < startOfToday + ONE_DAY
+        new Date(drink.date).getTime() < startOfTomorrow
     );
     setTodaysDrinks(filteredDrinks);
   };

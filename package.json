@@ -16,7 +16,7 @@
     "web": "npx expo start --web",
     "ts:check": "tsc",
     "ts": "npm run ts:check",
-    "test": "jest"
+    "test": "TZ=Europe/Vienna jest"
   },
   "dependencies": {
     "@expo/metro-runtime": "~3.2.3",
