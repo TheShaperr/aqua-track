@@ -1,6 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-
-import { getDrinkHistory, writeAsyncStorage } from "@/utils/storage";
+import { updateDrinkHistory, writeAsyncStorage } from "@/utils/storage";
 
 const storeModalHandlers = (onConfirm, onCancel) => {
   window.modalHandlers = {
@@ -50,7 +48,7 @@ const middleware = (store) => (next) => async (action) => {
         removeDrink(actionPayload);
         break;
       case "setHistory":
-        await writeAsyncStorage("drinkHistory", actionPayload);
+        await updateDrinkHistory(() => actionPayload);
         break;
     }
   }

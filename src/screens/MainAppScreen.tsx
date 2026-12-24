@@ -131,12 +131,12 @@ function MainAppScreen() {
    */
   useDatabaseSync([userMetrics], { userMetrics }, isInternetReachable);
 
-  /** Fetch data from async storage into the Redux store
-   * and clean up entries older than a month
+  /** Clean up entries older than a month and then
+   * fetch data from async storage into the Redux store.
+   * The order matters, because fetched entries are written back to the storage
    */
   useEffect(() => {
-    fetchDataFromAsyncStorage();
-    cleanupOldEntries();
+    cleanupOldEntries().then(fetchDataFromAsyncStorage);
   }, []);
 
   return (
