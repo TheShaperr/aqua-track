@@ -75,40 +75,6 @@ function AccountSettings() {
     // navigation.navigate(MainRouteName.Home);
   };
 
-  const handleConfirmRemoveAccount = () => {
-    const auth = getAuth();
-    const user = auth.currentUser;
-    const providerId = user?.providerData[0]?.providerId;
-
-    if (!providerId) {
-      openModal({
-        modalText: t("error.removeAccountErr"),
-      });
-      return;
-    }
-
-    // In case user is logged in with email and password
-    if (providerId === "password") {
-      navigation.navigate(MainRouteName.DeleteAccount);
-    }
-
-    // In case user is logged in with Apple
-    else if (providerId === "apple.com") {
-      openModal({
-        modalText: t("settings.account.removeAccountPrompt"),
-        onConfirm: () => firebaseRemoveAccount(""),
-        hasDecision: true,
-      });
-    }
-
-    // Fallback
-    else {
-      openModal({
-        modalText: t("error.removeAccountErr"),
-      });
-    }
-  };
-
   // const clearLocalData = async () => {
   //   setLoading(true);
 
@@ -149,7 +115,7 @@ function AccountSettings() {
     if (providerId === "apple.com") {
       openModal({
         modalText: t("settings.account.removeAccountPrompt"),
-        onConfirm: handleConfirmRemoveAccount,
+        onConfirm: () => firebaseRemoveAccount(""),
         hasDecision: true,
       });
       return;

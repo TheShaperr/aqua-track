@@ -483,6 +483,7 @@ function useFirebaseAuth(): {
     try {
       if (!isInternetReachable) {
         openModal({ modalText: t("error.noInternetErr") });
+        cb && cb(false);
         return;
       }
 
