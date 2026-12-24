@@ -234,8 +234,8 @@ function useFirebaseAuth(): {
 
       const authData: UserAuth = {
         isLoggedIn: true,
-        userName: userData?.userAuth?.userName,
-        email: userData?.userAuth?.email,
+        userName: userData?.userAuth?.userName || userAuth.userName,
+        email: userData?.userAuth?.email || user.email,
         uid: userUID,
         firstLogin: userData?.userAuth?.firstLogin,
       };
@@ -243,9 +243,9 @@ function useFirebaseAuth(): {
       // Save auth data (token, uid, name, etc.) to local storage
       saveAuthData(authData);
 
-      // If user's first time logging in,
+      // If userData missing or user's first time logging in,
       // write local storage to database and then return function
-      if (authData.firstLogin) {
+      if (!userData || authData.firstLogin) {
         authData.firstLogin = false;
 
         // Initialize user data in Firestore
@@ -264,23 +264,16 @@ function useFirebaseAuth(): {
       }
 
       // Load one month worth of drink history
-      if (userData) {
-        const thirtyDaysAgo = Date.now() - ONE_MONTH;
-        const userDrinkHistory =
-          userData.userDrinkHistory?.filter(
-            (drink: DrinkHistoryItem) => drink.date >= thirtyDaysAgo
-          ) || [];
+      const thirtyDaysAgo = Date.now() - ONE_MONTH;
+      const loadedUserDrinkHistory =
+        userData.userDrinkHistory?.filter(
+          (drink: DrinkHistoryItem) => drink.date >= thirtyDaysAgo
+        ) || [];
 
-        // Hydrate redux store with fetched data
-        dispatch(setHistory(userDrinkHistory));
-        dispatch(setUserMetrics(userData.userMetrics));
-        dispatch(setUserAuth(authData));
-      } else {
-        openModal({
-          modalText: t("error.dataFetchFailedErr"),
-        });
-        console.error("Unable to load user data --> userData falsy");
-      }
+      // Hydrate redux store with fetched data
+      dispatch(setHistory(loadedUserDrinkHistory));
+      dispatch(setUserMetrics(userData.userMetrics));
+      dispatch(setUserAuth(authData));
       setLoading(false);
 
       // Navigate to home screen after successful login
@@ -337,8 +330,13 @@ function useFirebaseAuth(): {
           password
         );
       } catch (err) {
-        const error = new Error(ERROR_EMAIL_ALREADY_IN_USE);
-        throw error.message;
+        if (
+          err instanceof Error &&
+          err.message.includes("auth/email-already-in-use")
+        ) {
+          throw ERROR_EMAIL_ALREADY_IN_USE;
+        }
+        throw err;
       }
 
       const user = userCredentials.user;

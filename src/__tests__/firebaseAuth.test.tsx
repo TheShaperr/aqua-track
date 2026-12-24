@@ -33,6 +33,8 @@ const mockSignOut = jest.fn(async () => {});
 const mockDeleteUser = jest.fn(async () => {});
 const mockReauthenticate = jest.fn(async () => {});
 const mockNavigate = jest.fn();
+const mockCreateUser = jest.fn(async () => ({ user: { uid: "anna" } }));
+const mockSendVerification = jest.fn(async () => {});
 
 const mockSignIn = async () => ({
   user: { uid: "anna", email: "anna@example.com", emailVerified: true },
@@ -57,6 +59,8 @@ jest.mock("firebase/auth", () => ({
   signInWithCredential: () => mockSignIn(),
   signInWithEmailAndPassword: () => mockSignIn(),
   reauthenticateWithCredential: () => mockReauthenticate(),
+  createUserWithEmailAndPassword: () => mockCreateUser(),
+  sendEmailVerification: () => mockSendVerification(),
   signOut: () => mockSignOut(),
   deleteUser: () => mockDeleteUser(),
 }));
@@ -137,6 +141,20 @@ describe.each(signInMethods)("login with $method", ({ signIn }) => {
     expect(store.getState().userData.userAuth.isLoggedIn).toBe(true);
   });
 
+  it("creates the data of a user without a document", async () => {
+    store.dispatch(setHistory([drink("local")]));
+
+    await signIn();
+
+    expect(cloudIds()).toEqual(["local"]);
+    expect(fakeFirestore.users[UID]?.userAuth).toMatchObject({
+      uid: UID,
+      email: "anna@example.com",
+      firstLogin: false,
+    });
+    expect(store.getState().userData.userAuth.isLoggedIn).toBe(true);
+  });
+
   it("loads the data of a returning user", async () => {
     fakeFirestore.users[UID] = {
       userAuth: { firstLogin: false },
@@ -189,19 +207,6 @@ describe.each(signInMethods)("login with $method", ({ signIn }) => {
 });
 
 describe("login with Apple", () => {
-  it("creates the data of a new user", async () => {
-    store.dispatch(setHistory([drink("local")]));
-
-    await signInWithApple();
-
-    expect(cloudIds()).toEqual(["local"]);
-    expect(fakeFirestore.users[UID]?.userAuth).toMatchObject({
-      uid: UID,
-      email: "anna@example.com",
-      firstLogin: false,
-    });
-  });
-
   it("keeps the history of older accounts without the firstLogin flag", async () => {
     fakeFirestore.users[UID] = {
       userAuth: { userName: "Anna" },
@@ -240,6 +245,49 @@ describe("login with Apple", () => {
     setDoc.mockRestore();
     await signInWithApple();
     expect(cloudIds()).toEqual(["local"]);
+  });
+});
+
+describe("registration", () => {
+  const register = async () => {
+    const hook = await renderHook(useFirebaseAuth);
+    await act(async () => {
+      await hook.current.firebaseRegister(
+        "anna@example.com",
+        "Password1",
+        jest.fn(),
+        setLoading,
+        () => true
+      );
+    });
+  };
+
+  it("creates the user and sends the verification email", async () => {
+    await register();
+
+    expect(fakeFirestore.users[UID]?.userAuth).toMatchObject({
+      firstLogin: true,
+    });
+    expect(mockSendVerification).toHaveBeenCalledTimes(1);
+    expect(modalText()).toBe("settings.account.verifyEmail");
+  });
+
+  it("explains that the email address is already taken", async () => {
+    mockCreateUser.mockRejectedValueOnce(
+      new Error("Firebase: Error (auth/email-already-in-use).")
+    );
+    await register();
+
+    expect(modalText()).toBe("error.emailAlreadyInUse");
+  });
+
+  it("does not blame the email address for other errors", async () => {
+    mockCreateUser.mockRejectedValueOnce(
+      new Error("Firebase: Error (auth/network-request-failed).")
+    );
+    await register();
+
+    expect(modalText()).toBe("error.general");
   });
 });
 
