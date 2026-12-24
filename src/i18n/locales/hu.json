@@ -161,7 +161,7 @@
     "passwordMinLenRule": "A jelszónak legalább {{pwMinLen}} karakter hosszúnak kell lennie",
     "passwordMaxLenRule": "A jelszónak legfeljebb {{pwMaxLen}} karakter hosszúnak kell lennie",
     "passwordLowercaseCharRule": "A jelszónak tartalmaznia kell legalább egy kisbetût",
-    "passwordUppercaseRule": "A jelszónak tartalmaznia kell legalább egy nagybetût",
+    "passwordUppercaseCharRule": "A jelszónak tartalmaznia kell legalább egy nagybetût",
     "invalidConfPassword": "A jelszavak nem egyeznek"
   },
   "tips": {
