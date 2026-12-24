@@ -140,6 +140,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     borderRadius: customTabBarRadius,
+    paddingHorizontal: "5%",
     justifyContent: "center",
     alignItems: "center",
   },
