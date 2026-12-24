@@ -19,11 +19,6 @@
       "infoPlist": {
         "NSHealthShareUsageDescription": "This app uses HealthKit to track your water intake.",
         "NSHealthUpdateUsageDescription": "This app uses HealthKit to track your water intake."
-      },
-      "entitlements": {
-        "com.apple.developer.healthkit": [
-          "HKQuantityTypeIdentifierDietaryWater"
-        ]
       }
     },
     "android": {
@@ -57,7 +52,7 @@
         }
       ],
       "expo-apple-authentication",
-      "react-native-health"
+      ["@kingstinct/react-native-healthkit", { "background": false }]
     ]
   }
 }
