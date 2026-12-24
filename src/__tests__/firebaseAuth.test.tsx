@@ -331,7 +331,7 @@ describe("account deletion", () => {
     signedInWith("apple.com");
     mockAppleCode = "apple-code";
     mockFetch.mockReset().mockResolvedValue(answer(200, {}));
-    globalThis.fetch = mockFetch;
+    globalThis.fetch = mockFetch as typeof fetch;
   });
 
   afterEach(() => {
