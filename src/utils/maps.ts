@@ -113,14 +113,14 @@ const drinkTypeList = [
     imageSrc: DrinkImage.Juice,
     label: "drinks.juice",
     drinkType: DrinkType.Normal,
-    color: "#F9DC8E",
+    color: "#FFA45C",
   },
   {
     typeID: 3,
     imageSrc: DrinkImage.Can,
     label: "drinks.soda",
     drinkType: DrinkType.Soda,
-    color: "#EEC88F",
+    color: "#B9805A",
   },
   {
     typeID: 4,
@@ -134,21 +134,21 @@ const drinkTypeList = [
     imageSrc: DrinkImage.Milk,
     label: "drinks.dairy",
     drinkType: DrinkType.Normal,
-    color: "#FEF7F1",
+    color: "#F5E0CB",
   },
   {
     typeID: 2,
     imageSrc: DrinkImage.Tea,
     label: "drinks.tea",
     drinkType: DrinkType.Tea,
-    color: "#F4C972",
+    color: "#A9CC66",
   },
   {
     typeID: 8,
     imageSrc: DrinkImage.EnergyDrink,
     label: "drinks.energyDrink",
     drinkType: DrinkType.Caffeine,
-    color: "#B6B7EE",
+    color: "#B49BE8",
   },
   {
     typeID: 5,
@@ -176,7 +176,7 @@ const drinkTypeList = [
     imageSrc: DrinkImage.Liquor,
     label: "drinks.spirit",
     drinkType: DrinkType.HeavyAlcohol,
-    color: "#DCD4DC",
+    color: "#CBD2DB",
   },
 ];
 

@@ -1,32 +1,28 @@
-import { SCREEN_SIZE } from "@/utils/constants";
+import { ms } from "@/utils/scaling";
 
-const pieDimensionsObj = {
-  SMALL: 300,
-  MEDIUM: 350,
-  LARGE: 500,
+const pieMaxDiameter = ms(250);
+const piePadAngle = 2.5;
+
+/** In relation to the radius of the pie */
+const pieInnerRadius = 0.62;
+const pieCornerRadius = 0.08;
+
+/** Narrower slices have no room for a label, they are only in the legend */
+const pieLabelMinPercent = 8;
+
+/** More drinks need a second column beside the pie */
+const pieLegendMaxRows = 6;
+
+const pieLegendDotSize = ms(12);
+const pieLegendGap = ms(8);
+
+export {
+  pieMaxDiameter,
+  piePadAngle,
+  pieInnerRadius,
+  pieCornerRadius,
+  pieLabelMinPercent,
+  pieLegendMaxRows,
+  pieLegendDotSize,
+  pieLegendGap,
 };
-
-const pieInnerRadiusObj = {
-  SMALL: 60,
-  MEDIUM: 70,
-  LARGE: 110,
-};
-
-const pieLabelRadiusObj = {
-  SMALL: 80,
-  MEDIUM: 90,
-  LARGE: 150,
-};
-
-const pieCornerRadiusObj = {
-  SMALL: 10,
-  MEDIUM: 12.5,
-  LARGE: 30,
-};
-
-const pieDimensions = pieDimensionsObj[SCREEN_SIZE];
-const pieInnerRadius = pieInnerRadiusObj[SCREEN_SIZE];
-const pieLabelRadius = pieLabelRadiusObj[SCREEN_SIZE];
-const pieCornerRadius = pieCornerRadiusObj[SCREEN_SIZE];
-
-export { pieDimensions, pieInnerRadius, pieLabelRadius, pieCornerRadius };
