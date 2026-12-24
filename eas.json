@@ -24,6 +24,7 @@
       }
     },
     "production": {
+      "environment": "production",
       "ios": {
         "distribution": "store"
       },
@@ -33,6 +34,10 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6478781926"
+      }
+    }
   }
 }
