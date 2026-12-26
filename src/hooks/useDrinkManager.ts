@@ -1,6 +1,8 @@
 import { useDispatch, useSelector } from "react-redux";
 import { uid } from "uid";
 
+import { useServerSync } from "@/hooks/useDatabaseSync";
+
 import { addToHistory, removeFromHistory } from "@/store/drinkHistory";
 
 import { DrinkHistoryItem } from "@/models/DrinkHistoryItem";
@@ -43,6 +45,7 @@ type UseDrinkManagerReturn = [
  */
 function useDrinkManager(): UseDrinkManagerReturn {
   const dispatch = useDispatch();
+  const syncWithServer = useServerSync();
 
   const isInternetReachable = useSelector(
     (state: GeneralState) => state.general.networkStatus.isReachable
@@ -72,13 +75,13 @@ function useDrinkManager(): UseDrinkManagerReturn {
     }
     dispatch(addToHistory(drinkItem));
     if (userUID) {
-      await addDrinkToUserHistory(userUID, drinkItem, isInternetReachable);
+      await addDrinkToUserHistory(userUID, drinkItem);
+      if (isInternetReachable) await syncWithServer(userUID);
     }
   };
 
   /**
-   * @param item - The DrinkHistoryItem to be removed. The object must exactly match
-   * the entry in the database for successful removal from Firestore.
+   * @param item - The DrinkHistoryItem to be removed
    */
   const removeDrink = (item: DrinkHistoryItem) => {
     setTimeout(async () => {
@@ -89,7 +92,8 @@ function useDrinkManager(): UseDrinkManagerReturn {
 
       dispatch(removeFromHistory(item.id));
       if (userUID) {
-        await removeDrinkFromUserHistory(userUID, item, isInternetReachable);
+        await removeDrinkFromUserHistory(userUID, item);
+        if (isInternetReachable) await syncWithServer(userUID);
       }
     }, 150);
   };

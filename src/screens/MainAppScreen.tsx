@@ -11,7 +11,6 @@ import { setAppState, setNetworkStatus } from "@/store/general";
 
 import { useDatabaseSync, useAuth, useDataFromAsyncStorage } from "@/hooks";
 
-import { syncSavedChangesToDatabase } from "@/utils/database";
 import {
   cleanupOldEntries,
   readAsyncStorage,
@@ -20,7 +19,6 @@ import {
 import { requestHealthKitPermission } from "@/utils/healthkit-api";
 import { HAS_BEEN_STARTED, MIN_PADDING_TOP } from "@/utils/constants";
 
-import { type UserDataState } from "@/types/store/UserDataState";
 import { type ModalState } from "@/types/ModalState";
 import { type GeneralState } from "@/types/store/GeneralState";
 
@@ -30,15 +28,8 @@ function MainAppScreen() {
   const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
 
-  const [isInternetReachable, setIsInternetReachable] = useState(false);
   const [showStartup, setShowStartup] = useState(false);
 
-  const userMetrics = useSelector(
-    (state: UserDataState) => state.userData.userMetrics
-  );
-  const userUID = useSelector(
-    (state: UserDataState) => state.userData.userAuth.uid
-  );
   const reset = useSelector(
     (state: GeneralState) => state.general.appState.reset
   );
@@ -81,12 +72,6 @@ function MainAppScreen() {
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener(
       ({ isConnected, isInternetReachable }) => {
-        if (isConnected && isInternetReachable) {
-          setIsInternetReachable(true);
-        } else {
-          setIsInternetReachable(false);
-        }
-
         const networkInfo = {
           isConnected: !!isConnected,
           isReachable: !!isInternetReachable,
@@ -100,24 +85,11 @@ function MainAppScreen() {
     return () => unsubscribe();
   }, []);
 
-  /**
-   * Sync user drink history to the database
-   */
-  useEffect(() => {
-    if (userUID && isInternetReachable) {
-      syncSavedChangesToDatabase(userUID);
-    }
-  }, [isInternetReachable, userUID]);
-
   /** Handle authentication automatically */
   useAuth();
 
-  /**
-   * Sync userMetrics to database
-   * when internet becomes reachable and
-   * when drinkHistory changes
-   */
-  useDatabaseSync([userMetrics], { userMetrics }, isInternetReachable);
+  /** Keep the data in sync with the server */
+  useDatabaseSync();
 
   /** Clean up entries older than a month and then
    * fetch data from async storage into the Redux store.

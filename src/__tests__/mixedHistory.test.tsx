@@ -5,7 +5,7 @@ import { Provider } from "react-redux";
 import { Image, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { fakeFirestore } from "@/__tests__/helpers/fakeFirestore";
+import { fakeCloud, fakeUser } from "@/__tests__/helpers/fakeCloud";
 import { renderHook } from "@/__tests__/helpers/renderHook";
 
 import store from "@/store";
@@ -29,14 +29,14 @@ import { Gender } from "@/enums/settings/Gender";
 import { MeasurementSystem } from "@/enums/settings/MeasurementSystem";
 import { DrinkHistoryItem } from "@/models/DrinkHistoryItem";
 
-jest.mock(
-  "firebase/firestore",
-  () =>
-    jest.requireActual<typeof import("./helpers/fakeFirestore")>(
-      "./helpers/fakeFirestore"
-    ).firestoreModule
-);
-jest.mock("../../firebase", () => ({ firestore: {} }));
+const mockGetUser = () => fakeUser("anna");
+
+jest.mock("firebase/auth", () => ({
+  getAuth: () => ({
+    currentUser: mockGetUser(),
+    authStateReady: async () => {},
+  }),
+}));
 jest.mock("@/utils/healthkit-api", () => ({
   addWaterToHealthKit: () => {},
   deleteWaterFromHealthKit: () => {},
@@ -141,8 +141,8 @@ describe("history with entries of 1.6.8 and 1.7.0", () => {
     beforeEach(async () => {
       jest.useFakeTimers({ doNotFake: ["queueMicrotask", "setImmediate"] });
       await AsyncStorage.clear();
-      fakeFirestore.reset();
-      fakeFirestore.users = { anna: { userDrinkHistory: mixed() } };
+      fakeCloud.reset();
+      fakeCloud.setLegacyUser("anna", { userDrinkHistory: mixed() });
       store.dispatch(
         setUserMetrics({ measurementSystem: MeasurementSystem.Metric })
       );
@@ -196,7 +196,7 @@ describe("history with entries of 1.6.8 and 1.7.0", () => {
     });
 
     it.each(["oldWater", "newWater", "oldBeer", "newBeer"])(
-      "removes %s from the phone and from Firestore, and nothing else",
+      "removes %s from the phone and from the server, and nothing else",
       async (id) => {
         const hook = await renderHook(useDrinkManager);
         const [, removeDrink] = hook.current;
@@ -214,7 +214,7 @@ describe("history with entries of 1.6.8 and 1.7.0", () => {
           .filter((other) => other !== id);
         const ids = (drinks: DrinkHistoryItem[]) => drinks.map((d) => d.id);
         expect(ids(store.getState().drinkHistory)).toEqual(rest);
-        expect(ids(fakeFirestore.history("anna"))).toEqual(rest);
+        expect(fakeCloud.ids("anna")).toEqual(rest);
       }
     );
   });

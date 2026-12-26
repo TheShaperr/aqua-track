@@ -1,4 +1,8 @@
+const path = require("path");
 const { getDefaultConfig } = require("expo/metro-config");
+
+const serverPath = path.join(__dirname, "server") + path.sep;
+const serverFolder = new RegExp(`^${serverPath.replace(/\W/g, "\\$&")}`);
 
 module.exports = (() => {
   const config = getDefaultConfig(__dirname);
@@ -14,7 +18,7 @@ module.exports = (() => {
     assetExts: resolver.assetExts.filter((ext) => ext !== "svg"),
     sourceExts: [...resolver.sourceExts, "svg"],
     /** The server is a project of its own */
-    blockList: [resolver.blockList ?? [], /\/server\/.*/].flat(),
+    blockList: [resolver.blockList ?? [], serverFolder].flat(),
     /**
      * Resolve firebase without package exports. Otherwise "@firebase/app" is
      * bundled twice (esm and cjs) and auth is registered in the wrong copy.
