@@ -1,11 +1,13 @@
 import { email, provider } from "../src/site.mjs";
 
 const mail = `<a href="mailto:${email}">${email}</a>`;
+const place = "Wien, Österreich";
 
 export default {
   lang: "de",
   name: "Deutsch",
   nav: { language: "Sprache", home: "Startseite" },
+  place,
   footer: { privacy: "Datenschutz", terms: "Nutzungsbedingungen", support: "Hilfe" },
   updated: "Letzte Änderung:",
   time: "{h} Std {m} Min",
@@ -105,7 +107,7 @@ export default {
       [
         "who",
         "Wer verantwortlich ist",
-        `<p>Verantwortlich für Drinky und deine Daten ist ${provider}. Bei allen Fragen zum Datenschutz schreib an ${mail}.</p>`,
+        `<p>Verantwortlich für Drinky und deine Daten ist ${provider} (${place}). Bei allen Fragen zum Datenschutz schreib an ${mail}.</p>`,
       ],
       [
         "data",
@@ -245,7 +247,7 @@ export default {
         "Welches Recht gilt",
         `<p>Es gilt österreichisches Recht. Als Verbraucherin oder Verbraucher hast du zusätzlich den Schutz der Gesetze des Landes, in dem du lebst, und kannst dort vor Gericht gehen. Wenn eine dieser Bedingungen ungültig ist, gelten die anderen trotzdem.</p>`,
       ],
-      ["contact", "Kontakt", `<p>${provider}, ${mail}</p>`],
+      ["contact", "Kontakt", `<p>${provider}, ${place}<br>${mail}</p>`],
     ],
   },
   notFound: "Dieses Glas ist leer.",

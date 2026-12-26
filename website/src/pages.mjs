@@ -5,6 +5,7 @@ import {
   drinks,
   legalDate,
   origin,
+  provider,
   samples,
 } from "./site.mjs";
 
@@ -23,7 +24,7 @@ const drinkImage = (id, size) =>
   `<img src="/img/drinks/${drinks.find((drink) => drink.id === id).image}.webp" alt="" width="${size}" height="${size}">`;
 
 const layout = ({ texts, languages, page, title, description, head = "", body }) => {
-  const { lang, nav, footer } = texts;
+  const { lang, nav, footer, place } = texts;
   const links = languages.map((other) =>
     other.lang === lang
       ? `<li><a href="${pathOf(lang, page)}" aria-current="true" lang="${lang}" title="${other.name}">${lang.toUpperCase()}</a></li>`
@@ -71,7 +72,7 @@ ${body}
     <li><a href="${pathOf(lang, "terms")}">${footer.terms}</a></li>
     <li><a href="${pathOf(lang, "support")}">${footer.support}</a></li>
   </ul>
-  <p>© ${legalDate.slice(0, 4)} Andor Nemeth</p>
+  <p>© ${legalDate.slice(0, 4)} ${provider}, ${place}</p>
 </footer>
 </body>
 </html>

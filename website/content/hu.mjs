@@ -1,11 +1,13 @@
 import { email, provider } from "../src/site.mjs";
 
 const mail = `<a href="mailto:${email}">${email}</a>`;
+const place = "Bécs, Ausztria";
 
 export default {
   lang: "hu",
   name: "Magyar",
   nav: { language: "Nyelv", home: "Kezdőlap" },
+  place,
   footer: { privacy: "Adatvédelem", terms: "Felhasználási feltételek", support: "Segítség" },
   updated: "Utolsó módosítás:",
   time: "{h} ó {m} p",
@@ -105,7 +107,7 @@ export default {
       [
         "who",
         "Ki felel az adataidért",
-        `<p>A Drinkyt ${provider} készíti, és ő felel az adataidért (ő az adatkezelő). Ha adatvédelmi kérdésed van, írj a ${mail} címre.</p>`,
+        `<p>A Drinkyt ${provider} (${place}) készíti, és ő felel az adataidért (ő az adatkezelő). Ha adatvédelmi kérdésed van, írj a ${mail} címre.</p>`,
       ],
       [
         "data",
@@ -245,7 +247,7 @@ export default {
         "Melyik ország joga érvényes",
         `<p>Az osztrák jog érvényes. Fogyasztóként emellett a saját országod törvényei is védenek, és ott is bírósághoz fordulhatsz. Ha valamelyik feltétel érvénytelen, a többi attól még érvényes marad.</p>`,
       ],
-      ["contact", "Kapcsolat", `<p>${provider}, ${mail}</p>`],
+      ["contact", "Kapcsolat", `<p>${provider}, ${place}<br>${mail}</p>`],
     ],
   },
   notFound: "Ez a pohár üres.",
