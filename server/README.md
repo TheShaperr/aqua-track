@@ -1,0 +1,48 @@
+# Drinky server
+
+Cloudflare Worker with a D1 database. It keeps the drinks and the profile of a user in sync between their phones. The login stays in Firebase, the server only checks the ID token.
+
+| Request | Purpose |
+|---|---|
+| `POST /v1/sync` | saves the changes of a phone and returns everything it does not know yet |
+| `DELETE /v1/account` | deletes all data of the user |
+| `GET /health` | answers without a login |
+
+## Sync
+
+```jsonc
+// request
+{
+  "since": 12,               // last `rev` the phone has seen, 0 for everything
+  "from": 1764000000000,     // no drinks before this date
+  "add": [{ "id": "ab12cd34", "typeID": 1, "quantity": 250, "date": 1766700000000 }],
+  "remove": ["ef56ab78"],
+  "profile": null            // or the profile with `updatedAt`
+}
+// answer
+{ "rev": 13, "drinks": [], "removed": [], "profile": null, "rejected": [] }
+```
+
+- A request can be repeated, nothing is saved twice.
+- A removed drink never comes back.
+- The profile with the latest `updatedAt` wins.
+- `rejected` contains the ids of broken entries. The phone has to drop them.
+- If `rev` is lower than `since`, a backup was restored. The phone should upload its drinks again.
+
+## Development
+
+```sh
+npm install
+npm test            # runs in the Workers runtime with a local database
+npm run typecheck   # needs the installed packages of the app as well
+npm run dev -- --var FIREBASE_PROJECT_ID:<project of your .env>
+```
+
+## Going live
+
+1. Create the database, the location can't be changed later: `npx wrangler d1 create drinky --jurisdiction eu`
+2. Put its `database_id` and the domain into `wrangler.jsonc`.
+3. `npx wrangler d1 migrations apply drinky --remote`
+4. `npx wrangler deploy`
+
+The free plan allows 10 ms of CPU time per request, 100,000 requests and 100,000 written rows per day. The database can be restored to any minute of the last 7 days (`wrangler d1 time-travel`).

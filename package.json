@@ -88,6 +88,9 @@
     ],
     "testMatch": [
       "**/*.test.(ts|tsx)"
+    ],
+    "modulePathIgnorePatterns": [
+      "<rootDir>/server/"
     ]
   },
   "private": true,
