@@ -7,6 +7,7 @@ declare module "react-test-renderer" {
     props: P;
     parent: ReactTestInstance | null;
     findAllByType<P>(type: ComponentType<P>): ReactTestInstance<P>[];
+    findAllByProps(props: object): ReactTestInstance[];
   }
 
   export interface ReactTestRenderer {

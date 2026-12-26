@@ -33,7 +33,7 @@ import { useDisplayUnits, useTodaysDrinks } from "@/hooks";
 
 function Statistics() {
   const drinkHistory = useTodaysDrinks();
-  const { displayRoundedVolume, displayVolumeUnit } = useDisplayUnits();
+  const { displayTotalVolume, displayVolumeUnit } = useDisplayUnits();
   const { width, height } = useWindowDimensions();
   const [diameter, setDiameter] = useState(0);
   const [_, setIsFocused] = useState(false); // State to trigger rerender
@@ -42,10 +42,7 @@ function Statistics() {
   const radius = diameter / 2;
 
   const shares = getDrinkShares(drinkHistory);
-  const totalQuantity = drinkHistory.reduce(
-    (acc, { quantity }) => acc + displayRoundedVolume(quantity),
-    0
-  );
+  const totalQuantity = displayTotalVolume(drinkHistory);
 
   /** The pie takes the room which the legend leaves */
   const handleOnLayout = ({ nativeEvent }: LayoutChangeEvent) => {

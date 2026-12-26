@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import { MeasurementSystem } from "@/enums/settings/MeasurementSystem";
 
+import { DrinkHistoryItem } from "@/models/DrinkHistoryItem";
+
 import { type UserDataState } from "@/types/store/UserDataState";
 
 import { AVOIRDUPOIS_POUND_FACTOR, FLUID_OUNCE_FACTOR } from "@/utils/constants";
@@ -44,6 +46,14 @@ function useDisplayUnits(unsavedMeasurementSystem?: MeasurementSystem | null) {
     return `${displayRoundedVolume(volume)} ${t(displayVolumeUnit())}`;
   };
 
+  /** Sum of the rounded volumes, so that it fits to the single drinks */
+  const displayTotalVolume = (drinks: DrinkHistoryItem[]) => {
+    return drinks.reduce(
+      (acc, { quantity }) => acc + displayRoundedVolume(quantity),
+      0
+    );
+  };
+
   const displayWeight = (weight: number) => {
     if (measurementSystem === MeasurementSystem.Imperial) {
       return weight / AVOIRDUPOIS_POUND_FACTOR;
@@ -71,6 +81,7 @@ function useDisplayUnits(unsavedMeasurementSystem?: MeasurementSystem | null) {
     displayRoundedVolume,
     displayVolumeUnit,
     displayVolumeWithUnit,
+    displayTotalVolume,
     displayWeight,
     displayRoundedWeight,
     displayWeightUnit,
