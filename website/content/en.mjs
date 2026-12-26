@@ -162,7 +162,7 @@ export default {
         "rights",
         "Your rights",
         `<p>You can ask us which data we have about you, get a copy of it, and have it corrected, deleted or restricted. You can object to its use and withdraw your consent. An email to ${mail} is enough.</p>
-<p>If you think we're doing something wrong, you can also complain to a data protection authority, for example the one where you live.</p>`,
+<p>If you think we're doing something wrong, you can also complain to a data protection authority, for example the one where you live. For us, it is the <a href="https://www.dsb.gv.at/">Austrian data protection authority</a>.</p>`,
       ],
       [
         "age",
@@ -242,7 +242,7 @@ export default {
       [
         "law",
         "Which law applies",
-        `<p>The law of Hungary applies. If you're a consumer, you also keep the protection of the law of the country you live in, and you can go to court there. If one of these terms isn't valid, the others still are.</p>`,
+        `<p>Austrian law applies. If you're a consumer, you also keep the protection of the law of the country you live in, and you can go to court there. If one of these terms isn't valid, the others still are.</p>`,
       ],
       [
         "contact",

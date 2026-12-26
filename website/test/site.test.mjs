@@ -158,3 +158,12 @@ test("the links in the app lead to existing pages", () => {
     }
   }
 });
+
+test("the terms name Austrian law and the policy the Austrian authority", () => {
+  const law = { en: "Austrian law", de: "österreichisches Recht", hu: "osztrák jog" };
+  for (const [lang, text] of Object.entries(law)) {
+    const folder = lang === "en" ? "" : `/${lang}`;
+    assert.ok(read(fileOf(`${folder}/terms`)).includes(text), lang);
+    assert.ok(read(fileOf(`${folder}/privacy`)).includes("https://www.dsb.gv.at/"), lang);
+  }
+});
