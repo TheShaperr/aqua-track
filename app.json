@@ -12,7 +12,7 @@
       "usesAppleSignIn": true,
       "ascAppId": "6478781926",
       "bundleIdentifier": "com.priimetime.aquatrack",
-      "buildNumber": "1.8.1",
+      "buildNumber": "1.8.2",
       "config": {
         "usesNonExemptEncryption": false
       },
