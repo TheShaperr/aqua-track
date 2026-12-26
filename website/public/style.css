@@ -1,0 +1,506 @@
+@font-face {
+  font-family: Chewy;
+  src: url("/fonts/chewy.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* Colors and shadow of the app, --link is darker to stay readable in small text */
+:root {
+  --ink: #003061;
+  --blue: #3c91e6;
+  --light: #8fc7ff;
+  --link: #1b66b5;
+  --red: #c73a3a;
+  --shadow: 5px 5px 14px rgb(60 145 230 / 0.2);
+  --display: Chewy, "Arial Rounded MT Bold", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  min-height: 100%;
+  background: linear-gradient(#fff, #cce7ff) no-repeat #cce7ff;
+  scroll-padding-top: 1rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  color: var(--ink);
+  font: 1.0625rem/1.6 ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+dt,
+.brand,
+.languages,
+.percent,
+.sober-time,
+.buttons span,
+.shelves li {
+  font-family: var(--display);
+  font-weight: 400;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.15em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+
+img,
+svg {
+  display: block;
+}
+
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Header and footer */
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  font-size: 1.75rem;
+  text-decoration: none;
+}
+
+.brand img {
+  border-radius: 11px;
+}
+
+.languages {
+  display: flex;
+  padding: 0.3rem;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.languages a {
+  display: block;
+  min-width: 2.9rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 99px;
+  color: var(--link);
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+}
+
+.languages [aria-current] {
+  background: var(--light);
+  color: var(--ink);
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-top: 5rem;
+  padding: 1.5rem 0 2.5rem;
+  font-size: 0.9375rem;
+}
+
+.bottom ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.bottom a {
+  display: block;
+  padding: 0.35rem 0;
+}
+
+.bottom p {
+  margin: 0;
+  padding: 0.35rem 0;
+}
+
+/* Home: the glass */
+
+.hero {
+  display: grid;
+  gap: 2.5rem;
+  padding-top: 1.5rem;
+}
+
+.pitch h1 {
+  font-size: clamp(2.75rem, 1.6rem + 5vw, 4.75rem);
+  line-height: 1.02;
+}
+
+.pitch p {
+  max-width: 30rem;
+  margin: 1.25rem 0 2rem;
+  font-size: 1.1875rem;
+}
+
+.store {
+  display: inline-block;
+  border-radius: 9px;
+}
+
+.store img {
+  width: auto;
+  height: 56px;
+}
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Keeps the glass in place when the sober time appears */
+.status {
+  display: grid;
+  min-height: 6.5rem;
+  align-items: end;
+}
+
+.pill {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.5rem;
+  margin: 0;
+  padding: 0.6rem 1.75rem;
+  border-radius: 2rem;
+  background: #fff;
+  box-shadow: var(--shadow);
+  transition: background-color 0.4s;
+}
+
+.pill > span {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.pill.done {
+  background: lightgreen;
+}
+
+.percent,
+.sober-time {
+  color: var(--blue);
+  font-size: 2rem;
+  line-height: 1.3;
+}
+
+.sober-time,
+.done .percent {
+  color: var(--ink);
+}
+
+.sober-time {
+  font-size: 1.5rem;
+}
+
+.glass {
+  width: min(100%, 25rem);
+  height: auto;
+  margin: 0.5rem 0 0 1.5rem;
+}
+
+.face {
+  transition: transform 0.5s;
+}
+
+.cheeks,
+.wink,
+.thirsty,
+[data-mood="tipsy"] .eye,
+[data-mood="thirsty"] .smile {
+  visibility: hidden;
+}
+
+[data-mood="tipsy"] :is(.cheeks, .wink),
+[data-mood="thirsty"] .thirsty {
+  visibility: visible;
+}
+
+.bar {
+  visibility: hidden;
+  width: min(100%, 27rem);
+  text-align: center;
+}
+
+.ready .bar {
+  visibility: visible;
+}
+
+.bar p {
+  margin: 0 0 0.6rem;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.buttons button {
+  display: grid;
+  justify-items: center;
+  padding: 0.75rem 0.25rem;
+  border: 1.5px solid var(--light);
+  border-radius: 1.1rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.buttons button:hover {
+  box-shadow: var(--shadow);
+}
+
+.buttons button:active {
+  transform: scale(0.95);
+}
+
+.buttons span {
+  margin-top: 0.4rem;
+  font-size: 1.1875rem;
+  line-height: 1.25;
+}
+
+.bar .note {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+}
+
+.reset {
+  padding: 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+/* Home: what a drink is worth */
+
+.worth,
+.facts {
+  margin-top: clamp(4.5rem, 10vw, 7.5rem);
+}
+
+.worth h2,
+.facts h2 {
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem);
+}
+
+.shelves {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 2rem;
+}
+
+.shelves h3 {
+  font-size: 1.5rem;
+}
+
+.shelves p {
+  margin: 0.25rem 0 1rem;
+}
+
+.shelves li {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.55rem 0;
+  border-bottom: 1.5px solid var(--light);
+  font-size: 1.25rem;
+}
+
+.shelves b {
+  margin-left: auto;
+  color: var(--link);
+  font-weight: 400;
+}
+
+.drains b {
+  color: var(--red);
+}
+
+/* Home: app and facts */
+
+.facts {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.screen {
+  justify-self: center;
+  width: min(80%, 20rem);
+  height: auto;
+  border: 6px solid #fff;
+  border-radius: 2.6rem;
+  box-shadow: var(--shadow);
+}
+
+.facts dl {
+  display: grid;
+  gap: 1.25rem;
+  margin: 1.75rem 0;
+}
+
+.facts dt {
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+
+.facts dl,
+.warning {
+  max-width: 32rem;
+}
+
+.warning {
+  margin: 0 0 2rem;
+  font-weight: 600;
+}
+
+@media (min-width: 50rem) {
+  .status {
+    min-height: 0;
+  }
+
+  .hero {
+    grid-template-columns: 1.05fr 1fr;
+    align-items: center;
+  }
+
+  .shelves {
+    grid-template-columns: 1.4fr 1fr;
+    gap: 4rem;
+  }
+
+  .shelves > :first-child ul {
+    columns: 2;
+    column-gap: 2.5rem;
+  }
+
+  .shelves li {
+    break-inside: avoid;
+  }
+
+  .facts {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4rem;
+  }
+}
+
+/* Privacy, terms and support */
+
+.text {
+  max-width: 42rem;
+  margin: 1.5rem auto 0;
+}
+
+.text h1 {
+  font-size: clamp(2.25rem, 1.5rem + 3.5vw, 3.5rem);
+}
+
+.text h2 {
+  margin: 2.75rem 0 0.5rem;
+  font-size: 1.625rem;
+}
+
+.text h3 {
+  margin: 1.25rem 0 0;
+  font-size: 1.1875rem;
+}
+
+.text p {
+  margin: 0.25rem 0 0.9rem;
+}
+
+.text li {
+  margin: 0.6rem 0;
+  padding-left: 1.4rem;
+  background: radial-gradient(circle, var(--blue) 3.5px, transparent 4px) 0 0.45rem / 0.75rem 0.75rem no-repeat;
+}
+
+.text a {
+  overflow-wrap: anywhere;
+}
+
+.short {
+  margin-top: 1.5rem;
+  padding: 1.1rem 1.4rem;
+  border-radius: 1.4rem;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.short p:last-child {
+  margin-bottom: 0;
+}
+
+.lost {
+  display: grid;
+  min-height: 90vh;
+  place-content: center;
+  justify-items: center;
+  gap: 1.5rem;
+  text-align: center;
+}
+
+.lost img {
+  border-radius: 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

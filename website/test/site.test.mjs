@@ -1,0 +1,148 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+
+import de from "../content/de.mjs";
+import en from "../content/en.mjs";
+import hu from "../content/hu.mjs";
+import { drink, levelOf, minutesUntilSober } from "../public/hydration.js";
+import { drinks, email, samples } from "../src/site.mjs";
+
+const website = join(import.meta.dirname, "..");
+const dist = join(website, "dist");
+const read = (...path) => readFileSync(join(...path), "utf8");
+
+const pages = readdirSync(dist, { recursive: true }).filter((file) =>
+  file.endsWith(".html")
+);
+
+/** File behind an address, found like on Cloudflare */
+const fileOf = (address) => {
+  const [path] = address.split("#");
+  if (path.endsWith("/")) return join(dist, path, "index.html");
+  return existsSync(join(dist, `${path}.html`))
+    ? join(dist, `${path}.html`)
+    : join(dist, path);
+};
+
+test("every language has all pages", () => {
+  const expected = ["", "de/", "hu/"].flatMap((folder) =>
+    ["index", "privacy", "support", "terms"].map((page) => `${folder}${page}.html`)
+  );
+  assert.deepEqual([...pages].sort(), ["404.html", ...expected].sort());
+});
+
+test("links, images and scripts exist", () => {
+  for (const page of pages) {
+    const html = read(dist, page);
+    for (const [, address] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      if (/^(mailto|https):/.test(address)) continue;
+      assert.match(address, /^\//, `${page}: ${address}`);
+      assert.ok(existsSync(fileOf(address)), `${page}: ${address}`);
+    }
+    for (const [, address] of html.matchAll(/https:\/\/drinky\.party([^"]*)"/g)) {
+      assert.ok(existsSync(fileOf(address)), `${page}: ${address}`);
+    }
+  }
+});
+
+test("nothing is loaded from other websites and nothing is inline", () => {
+  for (const page of pages) {
+    const html = read(dist, page);
+    assert.doesNotMatch(html, /src="https?:/, page);
+    assert.doesNotMatch(html, /<link rel="(stylesheet|icon|preload)" href="https?:/, page);
+    assert.doesNotMatch(html, /<script(?![^>]*src=)|<style| style="| on\w+="/, page);
+  }
+  assert.doesNotMatch(read(dist, "style.css"), /https?:/);
+  assert.doesNotMatch(read(dist, "glass.js") + read(dist, "lang.js"), /cookie|localStorage|fetch/);
+});
+
+test("no text is missing in the pages", () => {
+  for (const page of pages) {
+    assert.doesNotMatch(read(dist, page), /undefined|\[object|NaN|\{privacy\}|\{support\}/, page);
+  }
+});
+
+/** Structure of the texts without the texts themselves */
+const shape = (value) => {
+  if (typeof value === "string") {
+    return (value.match(/<(?!\/)\w+|\{\w+\}/g) ?? []).join(" ");
+  }
+  if (Array.isArray(value)) return value.map(shape);
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, shape(item)]));
+};
+
+test("the languages say the same", () => {
+  assert.deepEqual(shape(de), shape(en));
+  assert.deepEqual(shape(hu), shape(en));
+  for (const page of ["privacy", "terms"]) {
+    const ids = ({ [page]: { sections } }) => sections.map(([id]) => id);
+    assert.deepEqual(ids(de), ids(en));
+    assert.deepEqual(ids(hu), ids(en));
+  }
+});
+
+test("the privacy policy names everyone who gets data", () => {
+  for (const { lang, privacy } of [en, de, hu]) {
+    const text = JSON.stringify(privacy);
+    for (const name of ["Cloudflare", "Firebase Authentication", "Cloud Firestore", "Apple", email]) {
+      assert.ok(text.includes(name), `${lang}: ${name}`);
+    }
+  }
+});
+
+test("the drinks count as much as in the app", () => {
+  const app = join(website, "..", "src", "utils");
+  const types = Object.fromEntries(
+    [...read(app, "constants", "drinks.ts").matchAll(
+      /drinkType: "(\w+)",\s*size: \d+,\s*increment: \d+,\s*hydroFactor: (-?[\d.]+),\s*abv: ([\d.]+)/g
+    )].map(([, type, factor, abv]) => [type, { factor: Number(factor), abv: Number(abv) }])
+  );
+  const names = Object.fromEntries(
+    [...read(app, "..", "enums", "maps", "DrinkType.ts").matchAll(/(\w+) = "(\w+)"/g)].map(
+      ([, name, type]) => [name, type]
+    )
+  );
+  const inApp = Object.fromEntries(
+    [...read(app, "maps.ts").matchAll(/label: "drinks\.(\w+)",\s*drinkType: DrinkType\.(\w+)/g)].map(
+      ([, id, name]) => [id, types[names[name]]]
+    )
+  );
+
+  assert.equal(Object.keys(inApp).length, 11);
+  assert.deepEqual(
+    Object.fromEntries(drinks.map(({ id, factor }) => [id, factor])),
+    Object.fromEntries(Object.entries(inApp).map(([id, { factor }]) => [id, factor]))
+  );
+  for (const { id, abv } of samples) assert.equal(abv, inApp[id].abv, id);
+});
+
+/** Same values as the buttons on the page, where everything is text */
+const sample = (id) => ({
+  ml: String(samples.find((item) => item.id === id).ml),
+  factor: String(drinks.find((item) => item.id === id).factor),
+  abv: String(samples.find((item) => item.id === id).abv),
+});
+
+test("the glass fills and empties", () => {
+  const start = { hydration: 1500, bac: 0 };
+  assert.equal(levelOf(start), 0.6);
+  assert.equal(levelOf(drink(start, sample("water"))), 0.8);
+  assert.equal(levelOf(drink(start, sample("coffee"))), 0.675);
+  assert.equal(levelOf(drink(start, sample("beer"))), 0.52);
+});
+
+test("the glass is never fuller than full or emptier than empty", () => {
+  assert.equal(levelOf(drink({ hydration: 2400, bac: 0 }, sample("water"))), 1);
+  assert.equal(levelOf(drink({ hydration: 100, bac: 0 }, sample("beer"))), 0);
+});
+
+test("only alcohol starts the sober time", () => {
+  const start = { hydration: 1500, bac: 0 };
+  const beer = drink(start, sample("beer"));
+  assert.equal(minutesUntilSober(drink(start, sample("water"))), 0);
+  assert.equal(minutesUntilSober(beer), 2 * 60 + 52);
+  assert.equal(minutesUntilSober(drink(beer, sample("beer"))), 5 * 60 + 44);
+  assert.equal(minutesUntilSober(drink(beer, sample("water"))), 2 * 60 + 52);
+});
