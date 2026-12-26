@@ -95,8 +95,12 @@ describe("drinks", () => {
 
     expect(ids(answer.drinks)).toEqual(["a"]);
     expect(answer.profile?.weight).toBe(70);
-    // Lower than what the phone asked for, so that it notices
-    expect(answer.rev).toBe(rev);
+    expect(answer).toMatchObject({ rev, reset: true });
+
+    // Even if the change of this request hides the gap
+    const hidden = await sync(anna, { since: rev + 1, add: [drink("b")] });
+    expect(hidden).toMatchObject({ rev: rev + 1, reset: true });
+    expect(ids(hidden.drinks)).toEqual(["a", "b"]);
   });
 
   it("fit into one request in the largest allowed number", async () => {
@@ -156,6 +160,7 @@ describe("profile", () => {
       removed: [],
       profile: null,
       rejected: [],
+      reset: false,
     });
   });
 
@@ -328,5 +333,14 @@ describe("deleting the account", () => {
       "SELECT uid FROM deleted_accounts"
     ).all();
     expect(results).toEqual([{ uid: ben }]);
+  });
+
+  it("does not lock out a user whose login could not be deleted", async () => {
+    await remove(anna);
+    await env.DB.prepare("UPDATE deleted_accounts SET deleted_at = ?")
+      .bind(NOW - 3 * 60 * 60 * 1000)
+      .run();
+
+    expect(ids((await sync(anna, { add: [drink("a")] })).drinks)).toEqual(["a"]);
   });
 });

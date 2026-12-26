@@ -1,7 +1,8 @@
 import { HttpError } from "./errors";
 import { type Drink, type Profile, type SyncInput } from "./input";
 
-const TWO_HOURS = 2 * 60 * 60 * 1000;
+/** Login tokens stay valid for an hour, some more time for wrong clocks */
+const DELETION_LOCK = 2 * 60 * 60 * 1000;
 
 export interface SyncResult {
   rev: number;
@@ -9,6 +10,8 @@ export interface SyncResult {
   removed: string[];
   profile: Profile | null;
   rejected: string[];
+  /** The server lost data the phone had already sent, so it has to send everything again */
+  reset: boolean;
 }
 
 /**
@@ -22,17 +25,19 @@ export const sync = async (
   uid: string,
   { since, from, add, remove, profile, rejected }: SyncInput
 ): Promise<SyncResult> => {
+  const lockedSince = Date.now() - DELETION_LOCK;
   const state = await db
     .prepare(
       `SELECT (SELECT rev FROM users WHERE uid = ?1) AS rev,
-         EXISTS (SELECT 1 FROM deleted_accounts WHERE uid = ?1) AS deleted`
+         EXISTS (SELECT 1 FROM deleted_accounts WHERE uid = ?1 AND deleted_at > ?2) AS deleted`
     )
-    .bind(uid)
+    .bind(uid, lockedSince)
     .first<{ rev: number | null; deleted: number }>();
   if (state?.deleted) throw new HttpError(410, "account_deleted");
 
   // Only possible after a backup was restored: the phone needs everything again
-  const known = since > (state?.rev ?? 0) ? 0 : since;
+  const reset = since > (state?.rev ?? 0);
+  const known = reset ? 0 : since;
 
   const changes: D1PreparedStatement[] = [];
 
@@ -43,10 +48,12 @@ export const sync = async (
       db
         .prepare(
           `INSERT INTO users (uid, rev)
-           SELECT ?1, 1 WHERE NOT EXISTS (SELECT 1 FROM deleted_accounts WHERE uid = ?1)
+           SELECT ?1, 1 WHERE NOT EXISTS (
+             SELECT 1 FROM deleted_accounts WHERE uid = ?1 AND deleted_at > ?2
+           )
            ON CONFLICT (uid) DO UPDATE SET rev = rev + 1`
         )
-        .bind(uid)
+        .bind(uid, lockedSince)
     );
   }
   if (add.length > 0) {
@@ -133,6 +140,7 @@ export const sync = async (
     removed: ((removed?.results ?? []) as { id: string }[]).map(({ id }) => id),
     profile: (profiles?.results[0] as Profile | undefined) ?? null,
     rejected,
+    reset,
   };
 };
 
@@ -144,7 +152,7 @@ export const deleteAccount = async (db: D1Database, uid: string) => {
     db.prepare("DELETE FROM users WHERE uid = ?").bind(uid),
     db
       .prepare("DELETE FROM deleted_accounts WHERE deleted_at < ?")
-      .bind(now - TWO_HOURS),
+      .bind(now - DELETION_LOCK),
     db
       .prepare(
         "INSERT OR REPLACE INTO deleted_accounts (uid, deleted_at) VALUES (?, ?)"

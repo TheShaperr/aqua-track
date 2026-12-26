@@ -20,14 +20,15 @@ Cloudflare Worker with a D1 database. It keeps the drinks and the profile of a u
   "profile": null            // or the profile with `updatedAt`
 }
 // answer
-{ "rev": 13, "drinks": [], "removed": [], "profile": null, "rejected": [] }
+{ "rev": 13, "drinks": [], "removed": [], "profile": null, "rejected": [], "reset": false }
 ```
 
 - A request can be repeated, nothing is saved twice.
 - A removed drink never comes back.
 - The profile with the latest `updatedAt` wins.
 - `rejected` contains the ids of broken entries. The phone has to drop them.
-- If `rev` is lower than `since`, a backup was restored. The phone should upload its drinks again.
+- `reset` means that a backup was restored. The phone has to upload its drinks again.
+- After the account was deleted, the server refuses uploads (410) until all login tokens have expired.
 
 ## Development
 
