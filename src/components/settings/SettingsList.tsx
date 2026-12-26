@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 
 import { BackButton } from "@/components/buttons";
 import { PrimaryText } from "@/components/texts";
+import { LegalLinks } from "@/components/settings/LegalLinks";
 import { SettingsItem } from "@/components/settings/SettingsItem";
 import { GradientWrapper } from "@/components/wrappers";
 import { CustomFlatList } from "@/components/lists";
@@ -39,6 +40,7 @@ function SettingsList() {
           />
         )}
       ></CustomFlatList>
+      <LegalLinks />
     </GradientWrapper>
   );
 }

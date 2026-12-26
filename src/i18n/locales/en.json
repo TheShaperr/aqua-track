@@ -138,6 +138,14 @@
     },
     "comingSoon": "Coming soon..."
   },
+  "legal": {
+    "consent": "By signing in or registering, you accept the terms of use and agree that Drinky stores your drinks, your weight and your gender on a server in the EU.",
+    "privacy": "Privacy policy",
+    "privacyUrl": "https://drinky.party/privacy",
+    "terms": "Terms of use",
+    "termsUrl": "https://drinky.party/terms",
+    "supportUrl": "https://drinky.party/support"
+  },
   "error": {
     "general": "Something went wrong. Please try again.",
     "noInternetErr": "You are not connected to the internet. Please check your connection and try again.",

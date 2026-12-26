@@ -129,7 +129,7 @@ export default {
       [
         "legal-basis",
         "What allows us to do this",
-        `<p>We use your account data to provide what you signed up for (Article 6(1)(b) GDPR). Your weight, your gender and your drinks, above all the alcoholic ones, can say something about your health. We only keep them on our server with your explicit consent (Article 9(2)(a) GDPR). You can withdraw it at any time by deleting your account; what happened before stays lawful. Technical data is used because we have a legitimate interest in a service that is safe and works (Article 6(1)(f) GDPR). The same goes for answering your emails.</p>`,
+        `<p>We use your account data to provide what you signed up for (Article 6(1)(b) GDPR). Your weight, your gender and your drinks, above all the alcoholic ones, can say something about your health. We only keep them on our server with your explicit consent, which you give in the app when you sign in or register (Article 9(2)(a) GDPR). You can withdraw it at any time by deleting your account; what happened before stays lawful. Technical data is used because we have a legitimate interest in a service that is safe and works (Article 6(1)(f) GDPR). The same goes for answering your emails.</p>`,
       ],
       [
         "where",

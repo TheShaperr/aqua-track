@@ -5,6 +5,7 @@ import { useFormValidation, useFirebaseAuth } from "@/hooks";
 
 import { CustomTextField } from "@/components/input";
 import { PrimaryButton } from "@/components/buttons";
+import { LegalLinks } from "@/components/settings/LegalLinks";
 
 import { CustomTextFieldInputType } from "@/enums/CustomTextFieldInputType";
 import { AccountSettingsState } from "@/enums/settings/AccountSettingsState";
@@ -104,6 +105,7 @@ function LoginForm({
             {t("settings.account.forgotPwText").toUpperCase()}
           </PrimaryButton>
         )}
+      <LegalLinks hasConsent />
       <PrimaryButton isLoading={loading} onPress={handleOnLogin}>
         {t("settings.account.login").toUpperCase()}
       </PrimaryButton>
