@@ -167,3 +167,18 @@ test("the terms name Austrian law and the policy the Austrian authority", () => 
     assert.ok(read(fileOf(`${folder}/privacy`)).includes("https://www.dsb.gv.at/"), lang);
   }
 });
+
+test("the app and the website name the same support address", () => {
+  assert.equal(email, "support@drinky.party");
+  for (const lang of ["en", "de", "hu"]) {
+    const app = read(website, "..", "src", "i18n", "locales", `${lang}.json`);
+    assert.deepEqual(app.match(/[\w.+-]+@[\w-]+\.\w+/g), [email], lang);
+    const folder = lang === "en" ? "" : `/${lang}`;
+    for (const page of ["privacy", "terms", "support"]) {
+      const mails = read(fileOf(`${folder}/${page}`)).match(/mailto:[^"?]+/g) ?? [];
+      assert.ok(mails.every((mail) => mail === `mailto:${email}`), `${lang} ${page}`);
+    }
+    assert.ok(read(fileOf(`${folder}/support`)).includes(`mailto:${email}`), lang);
+    assert.ok(read(fileOf(`${folder}/privacy`)).includes("Gmail"), lang);
+  }
+});

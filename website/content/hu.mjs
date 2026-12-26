@@ -119,7 +119,7 @@ export default {
 <h3>Technikai adatok</h3>
 <p>Amikor az app vagy ez a weboldal az internetre csatlakozik, az IP-címed és néhány adat az eszközödről is átmegy, például a rendszer verziója. Ez a kapcsolathoz kell, és segít kivédeni a támadásokat. Nem készítünk belőle profilt rólad.</p>
 <h3>A nekünk írt e-mailek</h3>
-<p>Ha írsz nekünk, a címedet és az üzenetedet arra használjuk, hogy válaszoljunk.</p>
+<p>Ha írsz nekünk, a címedet és az üzenetedet arra használjuk, hogy válaszoljunk. Az e-mailedet a Cloudflare továbbítja a Google-nél lévő postafiókunkba (Gmail).</p>
 <p>Te döntöd el, mit adsz meg. Testsúly nélkül például egyszerűen nem tudunk célt számolni neked.</p>`,
       ],
       [

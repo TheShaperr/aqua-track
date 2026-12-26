@@ -1,7 +1,7 @@
 export const origin = "https://drinky.party";
 export const appStoreId = "6478781926";
 export const appStoreUrl = `https://apps.apple.com/app/id${appStoreId}`;
-export const email = "drinkydailydrinktracker@gmail.com";
+export const email = "support@drinky.party";
 export const provider = "Andor Nemeth";
 /** Date of the last change of the privacy policy and the terms */
 export const legalDate = "2026-12-26";

@@ -119,7 +119,7 @@ export default {
 <h3>Technische Daten</h3>
 <p>Wenn die App oder diese Website eine Verbindung ins Internet aufbaut, werden deine IP-Adresse und einige Angaben zu deinem Gerät mitgeschickt, zum Beispiel die Version des Systems. Das ist für die Verbindung nötig und hilft, Angriffe abzuwehren. Wir legen daraus kein Profil an.</p>
 <h3>E-Mails an uns</h3>
-<p>Wenn du uns schreibst, verwenden wir deine Adresse und deine Nachricht, um dir zu antworten.</p>
+<p>Wenn du uns schreibst, verwenden wir deine Adresse und deine Nachricht, um dir zu antworten. Cloudflare leitet deine E-Mail an unser Postfach bei Google (Gmail) weiter.</p>
 <p>Du entscheidest, was du einträgst. Ohne Gewicht zum Beispiel kann Drinky eben kein Ziel für dich berechnen.</p>`,
       ],
       [
