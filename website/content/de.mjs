@@ -163,7 +163,7 @@ export default {
         "rights",
         "Deine Rechte",
         `<p>Du kannst uns fragen, welche Daten wir von dir haben, eine Kopie davon bekommen und sie berichtigen, löschen oder einschränken lassen. Du kannst der Verwendung widersprechen und deine Einwilligung widerrufen. Eine E-Mail an ${mail} genügt.</p>
-<p>Wenn du findest, dass wir etwas falsch machen, kannst du dich auch bei einer Datenschutzbehörde beschweren, zum Beispiel bei der an deinem Wohnort.</p>`,
+<p>Wenn du findest, dass wir etwas falsch machen, kannst du dich auch bei einer Datenschutzbehörde beschweren, zum Beispiel bei der an deinem Wohnort. Für uns zuständig ist die <a href="https://www.dsb.gv.at/">österreichische Datenschutzbehörde</a>.</p>`,
       ],
       [
         "age",
@@ -243,7 +243,7 @@ export default {
       [
         "law",
         "Welches Recht gilt",
-        `<p>Es gilt das Recht von Ungarn. Als Verbraucherin oder Verbraucher hast du zusätzlich den Schutz der Gesetze des Landes, in dem du lebst, und kannst dort vor Gericht gehen. Wenn eine dieser Bedingungen ungültig ist, gelten die anderen trotzdem.</p>`,
+        `<p>Es gilt österreichisches Recht. Als Verbraucherin oder Verbraucher hast du zusätzlich den Schutz der Gesetze des Landes, in dem du lebst, und kannst dort vor Gericht gehen. Wenn eine dieser Bedingungen ungültig ist, gelten die anderen trotzdem.</p>`,
       ],
       ["contact", "Kontakt", `<p>${provider}, ${mail}</p>`],
     ],

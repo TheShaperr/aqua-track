@@ -163,7 +163,7 @@ export default {
         "rights",
         "A jogaid",
         `<p>Megkérdezheted, milyen adataid vannak nálunk, kérhetsz róluk másolatot, és kérheted, hogy javítsuk, töröljük vagy korlátozzuk őket. Tiltakozhatsz a használatuk ellen, és visszavonhatod a hozzájárulásodat. Elég egy e-mail a ${mail} címre.</p>
-<p>Ha szerinted valamit rosszul csinálunk, panaszt is tehetsz egy adatvédelmi hatóságnál, például ott, ahol élsz.</p>`,
+<p>Ha szerinted valamit rosszul csinálunk, panaszt is tehetsz egy adatvédelmi hatóságnál, például ott, ahol élsz. Ránk nézve az <a href="https://www.dsb.gv.at/">osztrák adatvédelmi hatóság</a> az illetékes.</p>`,
       ],
       [
         "age",
@@ -243,7 +243,7 @@ export default {
       [
         "law",
         "Melyik ország joga érvényes",
-        `<p>Magyarország joga érvényes. Fogyasztóként emellett a saját országod törvényei is védenek, és ott is bírósághoz fordulhatsz. Ha valamelyik feltétel érvénytelen, a többi attól még érvényes marad.</p>`,
+        `<p>Az osztrák jog érvényes. Fogyasztóként emellett a saját országod törvényei is védenek, és ott is bírósághoz fordulhatsz. Ha valamelyik feltétel érvénytelen, a többi attól még érvényes marad.</p>`,
       ],
       ["contact", "Kapcsolat", `<p>${provider}, ${mail}</p>`],
     ],
