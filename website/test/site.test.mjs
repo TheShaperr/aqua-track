@@ -7,7 +7,7 @@ import de from "../content/de.mjs";
 import en from "../content/en.mjs";
 import hu from "../content/hu.mjs";
 import { drink, levelOf, minutesUntilSober } from "../public/hydration.js";
-import { drinks, email, samples } from "../src/site.mjs";
+import { drinks, email, provider, samples } from "../src/site.mjs";
 
 const website = join(import.meta.dirname, "..");
 const dist = join(website, "dist");
@@ -180,5 +180,16 @@ test("the app and the website name the same support address", () => {
     }
     assert.ok(read(fileOf(`${folder}/support`)).includes(`mailto:${email}`), lang);
     assert.ok(read(fileOf(`${folder}/privacy`)).includes("Gmail"), lang);
+  }
+});
+
+test("every page names the provider and the town", () => {
+  const places = { en: "Vienna, Austria", de: "Wien, Österreich", hu: "Bécs, Ausztria" };
+  for (const [lang, place] of Object.entries(places)) {
+    const folder = lang === "en" ? "" : `/${lang}`;
+    for (const page of ["", "privacy", "terms", "support"]) {
+      const [, footer] = read(fileOf(`${folder}/${page}`)).split("<footer");
+      assert.ok(footer.includes(`${provider}, ${place}`), `${lang} ${page}`);
+    }
   }
 });

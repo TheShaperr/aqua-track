@@ -1,11 +1,13 @@
 import { email, provider } from "../src/site.mjs";
 
 const mail = `<a href="mailto:${email}">${email}</a>`;
+const place = "Vienna, Austria";
 
 export default {
   lang: "en",
   name: "English",
   nav: { language: "Language", home: "Home" },
+  place,
   footer: { privacy: "Privacy", terms: "Terms", support: "Support" },
   updated: "Last updated:",
   time: "{h}h {m}m",
@@ -104,7 +106,7 @@ export default {
       [
         "who",
         "Who is responsible",
-        `<p>Drinky is made by ${provider}, who is responsible for your data. For anything about privacy, write to ${mail}.</p>`,
+        `<p>Drinky is made by ${provider} (${place}), who is responsible for your data. For anything about privacy, write to ${mail}.</p>`,
       ],
       [
         "data",
@@ -247,7 +249,7 @@ export default {
       [
         "contact",
         "Contact",
-        `<p>${provider}, ${mail}</p>`,
+        `<p>${provider}, ${place}<br>${mail}</p>`,
       ],
     ],
   },
