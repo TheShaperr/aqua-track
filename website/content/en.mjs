@@ -118,7 +118,7 @@ export default {
 <h3>Technical data</h3>
 <p>When the app or this website connects to the internet, your IP address and some details about your device are sent along, for example the version of the system. This is needed for the connection and helps to stop attacks. We don't build a profile from it.</p>
 <h3>Emails to us</h3>
-<p>If you write to us, we use your address and your message to answer you.</p>
+<p>If you write to us, we use your address and your message to answer you. Cloudflare forwards your email to our mailbox at Google (Gmail).</p>
 <p>You decide what you enter. Without a weight, for example, Drinky just can't work out a goal for you.</p>`,
       ],
       [
