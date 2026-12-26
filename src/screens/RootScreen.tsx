@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { useNavigation, ParamListBase } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -10,14 +10,18 @@ import { IntakeInfoCard } from "@/components/intakeCard/IntakeInfoCard";
 import { SettingsButton } from "@/components/buttons";
 import { GradientWrapper } from "@/components/wrappers";
 import { PrimaryText } from "@/components/texts";
-import { TipCard } from "@/components/cards";
+import { DrinkSummaryCard, TipCard } from "@/components/cards";
+import { HydrationGlass } from "@/components/glass";
+import { BottomSheet } from "@/components/modals";
 
 import { Statistics } from "@/screens/Statistics";
 
 import { MainRouteName } from "@/enums/routes/MainRouteName";
 
 import { paragraphMediumFontSize } from "@/utils/constants/components/typography";
+import { customTabBarSpace } from "@/utils/constants/components";
 import { color, ONE_MIN } from "@/utils/constants";
+import { ms } from "@/utils/scaling";
 import { getTip } from "@/utils/tipManager";
 
 import { usePeriodicRerender, useTodaysDrinks } from "@/hooks";
@@ -29,6 +33,12 @@ function RootScreen() {
   const { t } = useTranslation();
 
   const [tipString, setTipString] = useState("Hmmm...");
+  const [isStatisticsOpen, setIsStatisticsOpen] = useState(false);
+
+  const hasDrinks = drinkHistory.length > 0;
+
+  const openStatistics = () => setIsStatisticsOpen(true);
+  const closeStatistics = useCallback(() => setIsStatisticsOpen(false), []);
 
   const handleOnPressTipCard = () => {
     setTipString(getTip());
@@ -37,6 +47,11 @@ function RootScreen() {
   useEffect(() => {
     setTipString(getTip());
   }, []);
+
+  /** The day can end while the statistics are open */
+  useEffect(() => {
+    if (!hasDrinks) closeStatistics();
+  }, [hasDrinks]);
 
   /**
    * Rerender component every minute
@@ -49,20 +64,24 @@ function RootScreen() {
   return (
     <GradientWrapper style={styles.screen}>
       <View style={styles.wrapper}>
-        <View style={styles.settingsWrapper}>
+        <View style={styles.headerWrapper}>
+          <View style={styles.header}>
+            <MainHeader />
+          </View>
           <SettingsButton
             onPress={() => navigation.navigate(MainRouteName.Settings)}
           ></SettingsButton>
         </View>
-        <View style={styles.headerWrapper}>
-          <MainHeader />
-        </View>
         <View style={styles.totalIntakeWrapper}>
           <IntakeInfoCard></IntakeInfoCard>
         </View>
+        <View style={styles.glassWrapper}>
+          <HydrationGlass onPress={hasDrinks ? openStatistics : undefined} />
+        </View>
         <View style={styles.contentWrapper}>
-          {drinkHistory.length > 0 && <Statistics></Statistics>}
-          {drinkHistory.length === 0 && (
+          {hasDrinks ? (
+            <DrinkSummaryCard onPress={openStatistics} />
+          ) : (
             <TipCard onPress={handleOnPressTipCard}>
               <PrimaryText
                 color={color.BLUE}
@@ -73,6 +92,11 @@ function RootScreen() {
             </TipCard>
           )}
         </View>
+        {hasDrinks && isStatisticsOpen && (
+          <BottomSheet onClose={closeStatistics}>
+            <Statistics />
+          </BottomSheet>
+        )}
         <StatusBar style="auto" />
       </View>
     </GradientWrapper>
@@ -90,38 +114,29 @@ const styles = StyleSheet.create({
     left: "5%",
     height: "100%",
   },
-  settingsWrapper: {
-    height: "10%",
-    /**
-     * Do not use alignItems
-     * here, because it would
-     * overwrite alignItems
-     * in children which is used
-     * to position the settings button
-     * and the header text
-     */
-    justifyContent: "center",
-  },
   headerWrapper: {
     height: "10%",
-    /**
-     * Do not use alignItems
-     * here, because it would
-     * overwrite alignItems
-     * in children which is used
-     * to position the settings button
-     * and the header text
-     */
     justifyContent: "center",
+  },
+  /** In the middle of the screen, without running into the settings button */
+  header: {
+    ...StyleSheet.absoluteFill,
+    justifyContent: "center",
+    marginHorizontal: ms(52),
   },
   totalIntakeWrapper: {
     height: "10%",
     justifyContent: "center",
     alignItems: "center",
   },
+  /** The glass takes the room which the card leaves, up to the edge of the screen */
+  glassWrapper: {
+    flex: 1,
+    marginHorizontal: "-5%",
+  },
   contentWrapper: {
-    height: "50%",
-    justifyContent: "center",
     alignItems: "center",
+    marginTop: ms(10),
+    marginBottom: customTabBarSpace,
   },
 });

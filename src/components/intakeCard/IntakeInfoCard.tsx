@@ -1,4 +1,3 @@
-import { useSelector } from "react-redux";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState, useCallback, useRef } from "react";
 import { useFocusEffect } from "@react-navigation/native";
@@ -12,46 +11,13 @@ import { TimeUntilSober } from "@/components/intakeCard/TimeUntilSober";
 
 import { color, FONT_SIZE_28, shadow } from "@/utils/constants";
 
-import {
-  // totalDrinkQuantity,
-  totalHydratingDrinkQuantity,
-  displayPositivePercent,
-  calculateCurrentBAC,
-  hoursUntilSoberInteger,
-  minsUntilSoberInteger,
-} from "@/utils/helpers";
-
-import { type DrinkHistoryState } from "@/types/DrinkHistoryState";
-import { type UserDataState } from "@/types/store/UserDataState";
-
-import { useTodaysDrinks } from "@/hooks";
+import { useHydration } from "@/hooks";
 
 function IntakeInfoCard() {
-  const drinkHistory = useSelector(
-    (state: DrinkHistoryState) => state.drinkHistory
-  );
-  // const totalDrinkQuantityToday = totalDrinkQuantity(drinkHistory);
-  const todaysDrinks = useTodaysDrinks();
-  const hydratingDrinkQuantity = totalHydratingDrinkQuantity(todaysDrinks);
+  const { hydrationLevelInPercent, hrsUntilSober, minsUntilSober, isTipsy } =
+    useHydration();
 
   const prevCountUpValue = useRef<ReturnValue | null>(null);
-
-  const { gender, weight, dailyHydrationGoal } = useSelector(
-    (state: UserDataState) => state.userData.userMetrics
-  );
-
-  /**
-   * Calculate BAC down to 10 decimals to get
-   * as accurately as possible to be able to
-   * update minutes left until sober more frequently
-   */
-  const currentBAC = calculateCurrentBAC(drinkHistory, gender, weight, 10);
-  const hrsUntilSober = hoursUntilSoberInteger(currentBAC);
-  const minsUntilSober = minsUntilSoberInteger(currentBAC);
-  const hydrationLevelInPercent = Math.min(
-    displayPositivePercent(hydratingDrinkQuantity, dailyHydrationGoal),
-    100
-  );
 
   const [currentHydrationLevel, setCurrentHydrationLevel] = useState(
     hydrationLevelInPercent
@@ -91,8 +57,6 @@ function IntakeInfoCard() {
     ReactNativeHapticFeedback.trigger("effectTick");
   }, []);
 
-  const isTimeUntilSoberVisible = hrsUntilSober > 0 || minsUntilSober > 0;
-
   return (
     <View
       style={[
@@ -104,7 +68,6 @@ function IntakeInfoCard() {
       ]}
     >
       <PrimaryText numberOfLines={1} fontSize={FONT_SIZE_28} color={color.BLUE}>
-        {/* {metricUnitConversion(totalDrinkQuantityToday)} */}
         <CountUp
           key={currentHydrationLevel}
           isCounting
@@ -131,7 +94,7 @@ function IntakeInfoCard() {
           </>
         )}
       </PrimaryText>
-      {isTimeUntilSoberVisible && (
+      {isTipsy && (
         <>
           {/**
            * Below pseudo-view needed for space between
