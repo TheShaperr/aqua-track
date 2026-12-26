@@ -13,6 +13,8 @@ module.exports = (() => {
     ...resolver,
     assetExts: resolver.assetExts.filter((ext) => ext !== "svg"),
     sourceExts: [...resolver.sourceExts, "svg"],
+    /** The server is a project of its own */
+    blockList: [resolver.blockList ?? [], /\/server\/.*/].flat(),
     /**
      * Resolve firebase without package exports. Otherwise "@firebase/app" is
      * bundled twice (esm and cjs) and auth is registered in the wrong copy.
