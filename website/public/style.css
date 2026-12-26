@@ -191,6 +191,7 @@ dd {
   display: flex;
   flex-direction: column;
   align-items: center;
+  overflow-anchor: none;
 }
 
 /* Keeps the glass in place when the sober time appears */
@@ -326,6 +327,12 @@ dd {
   cursor: pointer;
 }
 
+/* Keeps its place, so that the page doesn't jump when it appears */
+.reset[hidden] {
+  display: inline-block !important;
+  visibility: hidden;
+}
+
 /* Home: what a drink is worth */
 
 .worth,
@@ -409,10 +416,6 @@ dd {
 }
 
 @media (min-width: 50rem) {
-  .status {
-    min-height: 0;
-  }
-
   .hero {
     grid-template-columns: 1.05fr 1fr;
     align-items: center;
@@ -436,6 +439,13 @@ dd {
     grid-template-columns: 1fr 1fr;
     align-items: center;
     gap: 4rem;
+  }
+}
+
+/* Wide enough for the goal and the sober time in one line */
+@media (min-width: 70rem) {
+  .status {
+    min-height: 0;
   }
 }
 
