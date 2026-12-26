@@ -39,11 +39,13 @@ npm run typecheck   # needs the installed packages of the app as well
 npm run dev -- --var FIREBASE_PROJECT_ID:<project of your .env>
 ```
 
-## Going live
+## Deploying
 
-1. Create the database, the location can't be changed later: `npx wrangler d1 create drinky --jurisdiction eu`
-2. Put its `database_id` and the domain into `wrangler.jsonc`.
-3. `npx wrangler d1 migrations apply drinky --remote`
-4. `npx wrangler deploy`
+The server runs at `https://api.drinky.party`, the data is stored in the EU.
+
+1. `npm test && npm run typecheck`
+2. `npx wrangler d1 migrations apply drinky --remote`, if there are new migrations
+3. `npx wrangler deploy`
+4. `curl https://api.drinky.party/health`
 
 The free plan allows 10 ms of CPU time per request, 100,000 requests and 100,000 written rows per day. The database can be restored to any minute of the last 7 days (`wrangler d1 time-travel`).

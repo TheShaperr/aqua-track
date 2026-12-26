@@ -12,7 +12,7 @@
     "jose": "^6.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vitest-pool-workers": "^0.23.0",
+    "@cloudflare/vitest-plugin": "^1.13.2",
     "vitest": "^4.1.0",
     "wrangler": "^4.177.0"
   }
