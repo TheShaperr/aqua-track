@@ -1,3 +1,5 @@
+import { applyDrinkChanges } from "@/store/drinkHistory";
+
 import { updateDrinkHistory, writeAsyncStorage } from "@/utils/storage";
 
 const storeModalHandlers = (onConfirm, onCancel) => {
@@ -49,6 +51,11 @@ const middleware = (store) => (next) => async (action) => {
         break;
       case "setHistory":
         await updateDrinkHistory(() => actionPayload);
+        break;
+      case "mergeHistory":
+        await updateDrinkHistory((history) =>
+          applyDrinkChanges(history, actionPayload)
+        );
         break;
     }
   }

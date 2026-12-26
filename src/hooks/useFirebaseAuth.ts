@@ -9,10 +9,9 @@ import {
   deleteUser,
   reauthenticateWithCredential,
   EmailAuthProvider,
+  User,
   UserCredential,
 } from "firebase/auth";
-import { doc, deleteDoc, DocumentData } from "firebase/firestore";
-import { firestore } from "../../firebase";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigation, ParamListBase } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -22,31 +21,29 @@ import {
 } from "expo-apple-authentication";
 import { useTranslation } from "react-i18next";
 
+import { toUserMetrics } from "@/hooks/useDatabaseSync";
 import { useModal } from "@/hooks/useModal";
 
-import { type UserUID } from "@/types/UserUID";
 import { type UserDataState } from "@/types/store/UserDataState";
 import { type DrinkHistoryState } from "@/types/DrinkHistoryState";
 import { type GeneralState } from "@/types/store/GeneralState";
 
+import { deleteUserData, loadUserData } from "@/utils/database";
 import {
-  loadUserData,
-  mergeFirstLoginData,
-  syncSavedChangesToDatabase,
-  updateUserData,
-} from "@/utils/database";
-import { clearAuthData, revokeAppleToken, saveAuthData } from "@/utils/auth";
+  clearAuthData,
+  revokeAppleToken,
+  saveAuthData,
+  saveUserName,
+} from "@/utils/auth";
 import { useResetApp } from "@/utils/store";
 
 import {
   ERROR_EMAIL_ALREADY_IN_USE,
   initialUserAuth,
-  ONE_MONTH,
   ERROR_APPLE_SIGNIN_CANCELLED,
 } from "@/utils/constants";
 
 import { UserAuth } from "@/models/UserAuth";
-import { DrinkHistoryItem } from "@/models/DrinkHistoryItem";
 
 import { setUserAuth, setUserMetrics } from "@/store/userData";
 import { setHistory } from "@/store/drinkHistory";
@@ -133,45 +130,31 @@ function useFirebaseAuth(): {
   );
 
   /**
-   * Load the data of the user who just signed in.
-   * Drinks which are still waiting to be uploaded are saved first, so that
-   * they are part of the loaded history.
+   * Load the data of the user who just signed in and hydrate the redux store.
+   * On the first login, the data of the device becomes part of the account.
    */
-  const loadDataAfterSignIn = async (uid: string) => {
-    await syncSavedChangesToDatabase(uid);
-    return loadUserData(uid);
-  };
-
-  /**
-   * Upload the data of the device on the first login, without losing anything
-   * that is already in the database, and hydrate the redux store.
-   */
-  const initializeUserData = async (
-    uid: string,
-    storedData: DocumentData | null,
-    authData: UserAuth
-  ) => {
-    const mergedData = mergeFirstLoginData(
-      storedData,
-      userMetrics,
-      userDrinkHistory
+  const completeLogin = async (user: User, defaultName: string | null) => {
+    const { drinks, profile, userName } = await loadUserData(
+      user.uid,
+      userDrinkHistory,
+      userMetrics
     );
 
-    const isSaved = await updateUserData(uid, {
-      ...mergedData,
-      userAuth: authData,
-    });
-    if (!isSaved) throw new Error("Failed to initialize user data");
+    const authData: UserAuth = {
+      isLoggedIn: true,
+      userName:
+        user.displayName || userName || userAuth.userName || defaultName,
+      email: user.email,
+      uid: user.uid,
+    };
+    if (authData.userName) saveUserName(authData.userName);
 
-    const thirtyDaysAgo = Date.now() - ONE_MONTH;
-    dispatch(
-      setHistory(
-        mergedData.userDrinkHistory.filter(
-          (drink) => drink.date >= thirtyDaysAgo
-        )
-      )
-    );
-    dispatch(setUserMetrics(mergedData.userMetrics));
+    // Save auth data (token, uid, name, etc.) to local storage
+    saveAuthData(authData);
+
+    // Wait for the storage, the user counts as logged in once everything is there
+    await dispatch(setHistory(drinks));
+    if (profile) dispatch(setUserMetrics(toUserMetrics(profile)));
     dispatch(setUserAuth(authData));
   };
 
@@ -210,7 +193,6 @@ function useFirebaseAuth(): {
       );
 
       const user = userCredentials.user;
-      const userUID: UserUID = user.uid;
 
       // Immediately sign out user if email not verified
       if (!user.emailVerified) {
@@ -222,58 +204,13 @@ function useFirebaseAuth(): {
         return;
       }
 
-      // Load user data from backend
-      let userData: DocumentData | null;
       try {
-        userData = await loadDataAfterSignIn(userUID);
+        await completeLogin(user, null);
       } catch (error) {
         await abortLogin(error);
         setLoading(false);
         return;
       }
-
-      const authData: UserAuth = {
-        isLoggedIn: true,
-        userName: userData?.userAuth?.userName || userAuth.userName,
-        email: userData?.userAuth?.email || user.email,
-        uid: userUID,
-        firstLogin: userData?.userAuth?.firstLogin,
-      };
-
-      // Save auth data (token, uid, name, etc.) to local storage
-      saveAuthData(authData);
-
-      // If userData missing or user's first time logging in,
-      // write local storage to database and then return function
-      if (!userData || authData.firstLogin) {
-        authData.firstLogin = false;
-
-        // Initialize user data in Firestore
-        try {
-          await initializeUserData(userUID, userData, authData);
-        } catch (error) {
-          await abortLogin(error);
-          setLoading(false);
-          return;
-        }
-        setLoading(false);
-
-        // Navigate to home screen after successful login
-        navigation.navigate(MainRouteName.Home);
-        return;
-      }
-
-      // Load one month worth of drink history
-      const thirtyDaysAgo = Date.now() - ONE_MONTH;
-      const loadedUserDrinkHistory =
-        userData.userDrinkHistory?.filter(
-          (drink: DrinkHistoryItem) => drink.date >= thirtyDaysAgo
-        ) || [];
-
-      // Hydrate redux store with fetched data
-      dispatch(setHistory(loadedUserDrinkHistory));
-      dispatch(setUserMetrics(userData.userMetrics));
-      dispatch(setUserAuth(authData));
       setLoading(false);
 
       // Navigate to home screen after successful login
@@ -340,16 +277,8 @@ function useFirebaseAuth(): {
       }
 
       const user = userCredentials.user;
-      const userUID: UserUID = user.uid;
 
-      await updateUserData(userUID, {
-        userAuth: {
-          email,
-          uid: userUID,
-          userName: userAuth.userName,
-          firstLogin: true,
-        },
-      });
+      if (userAuth.userName) await saveUserName(userAuth.userName);
 
       // Send the email verification to the email the user input in the form
       await sendEmailVerification(user);
@@ -410,7 +339,6 @@ function useFirebaseAuth(): {
       // Sign in with Firebase using the Apple credentials
       const userCredential = await signInWithCredential(auth, credentials);
       const user = userCredential.user;
-      const userUID = user.uid;
 
       // In rare cases apple could return a nil email
       if (!user.email) {
@@ -421,59 +349,12 @@ function useFirebaseAuth(): {
         return;
       }
 
-      // Load user data from Firestore
-      let userData: DocumentData | null;
       try {
-        userData = await loadDataAfterSignIn(userUID);
+        await completeLogin(user, "Apple user :)");
       } catch (error) {
         await abortLogin(error);
         return;
       }
-
-      // Prepare auth data
-      const authData: UserAuth = {
-        isLoggedIn: true,
-        userName:
-          userData?.userAuth?.userName || userAuth.userName || "Apple user :)",
-        email: userData?.userAuth?.email || user.email,
-        uid: userUID,
-        firstLogin:
-          userData?.userAuth?.firstLogin === undefined ||
-          userData?.userAuth?.firstLogin === null
-            ? true
-            : userData.userAuth.firstLogin,
-      };
-
-      // Save auth data (token, uid, name, etc.) to local storage
-      saveAuthData(authData);
-
-      // If userData missing or first login, initialize user data in Firestore
-      if (!userData || authData.firstLogin) {
-        authData.firstLogin = false;
-
-        // Initialize user data in Firestore
-        try {
-          await initializeUserData(userUID, userData, authData);
-        } catch (error) {
-          await abortLogin(error);
-          return;
-        }
-
-        navigation.navigate(MainRouteName.Home);
-        return;
-      }
-
-      // Load one month worth of drink history
-      const thirtyDaysAgo = Date.now() - ONE_MONTH;
-      const loadedUserDrinkHistory =
-        userData.userDrinkHistory?.filter(
-          (drink: DrinkHistoryItem) => drink.date >= thirtyDaysAgo
-        ) || [];
-
-      // Hydrate redux store with fetched data
-      dispatch(setHistory(loadedUserDrinkHistory));
-      dispatch(setUserMetrics(userData.userMetrics));
-      dispatch(setUserAuth(authData));
 
       // Navigate to home screen after successful signin
       navigation.navigate(MainRouteName.Home);
@@ -578,9 +459,8 @@ function useFirebaseAuth(): {
         }
       }
 
-      // Delete user data from firestore
-      const userDocRef = doc(firestore, "users", user.uid);
-      await deleteDoc(userDocRef);
+      // Delete the data of the user from the server and from Firestore
+      await deleteUserData(user.uid);
 
       // Delete user from firebase auth
       await deleteUser(user);

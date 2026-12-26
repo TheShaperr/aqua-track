@@ -57,6 +57,7 @@ jest.mock("@kingstinct/react-native-healthkit", () => ({
     })
   ),
 }));
+jest.mock("firebase/auth", () => ({}));
 jest.mock("@/utils/database", () => ({}));
 
 const NOON = new Date(2026, 5, 10, 12).getTime();

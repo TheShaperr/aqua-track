@@ -1,15 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  jest,
-} from "@jest/globals";
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act } from "react-test-renderer";
 
-import { fakeFirestore } from "@/__tests__/helpers/fakeFirestore";
+import { fakeCloud, fakeUser } from "@/__tests__/helpers/fakeCloud";
 import { renderHook } from "@/__tests__/helpers/renderHook";
 
 import appConfig from "../../app.json";
@@ -33,24 +26,43 @@ import { DrinkHistoryItem } from "@/models/DrinkHistoryItem";
 
 const UID = "anna";
 
-const mockAuth = {
-  currentUser: null as null | {
-    uid: string;
-    providerData: { providerId: string }[];
-    getIdToken: () => Promise<string>;
-  },
+type MockUser = ReturnType<typeof fakeUser> & {
+  displayName?: string | null;
+  email?: string;
+  emailVerified?: boolean;
+  providerData?: { providerId: string }[];
 };
+const mockAuth = {
+  currentUser: null as null | MockUser,
+  authStateReady: async () => {},
+};
+let mockDisplayName: string | null = null;
 const mockSignOut = jest.fn(async () => {});
 const mockDeleteUser = jest.fn(async () => {});
 const mockReauthenticate = jest.fn(async () => {});
 const mockNavigate = jest.fn();
 let mockAppleCode: string | null = "apple-code";
-const mockCreateUser = jest.fn(async () => ({ user: { uid: "anna" } }));
+const mockCreateUser = jest.fn(async () => {
+  mockAuth.currentUser = fakeUser("anna");
+  return { user: mockAuth.currentUser };
+});
 const mockSendVerification = jest.fn(async () => {});
 
-const mockSignIn = async () => ({
-  user: { uid: "anna", email: "anna@example.com", emailVerified: true },
-});
+const mockUpdateProfile = jest.fn(
+  async (_: MockUser, { displayName }: { displayName: string }) => {
+    mockDisplayName = displayName;
+  }
+);
+
+const mockSignIn = async () => {
+  mockAuth.currentUser = {
+    ...fakeUser("anna"),
+    email: "anna@example.com",
+    emailVerified: true,
+    displayName: mockDisplayName,
+  };
+  return { user: mockAuth.currentUser };
+};
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -78,15 +90,9 @@ jest.mock("firebase/auth", () => ({
   sendEmailVerification: () => mockSendVerification(),
   signOut: () => mockSignOut(),
   deleteUser: () => mockDeleteUser(),
+  updateProfile: (...args: Parameters<typeof mockUpdateProfile>) =>
+    mockUpdateProfile(...args),
 }));
-jest.mock(
-  "firebase/firestore",
-  () =>
-    jest.requireActual<typeof import("./helpers/fakeFirestore")>(
-      "./helpers/fakeFirestore"
-    ).firestoreModule
-);
-jest.mock("../../firebase", () => ({ firestore: {} }));
 
 const drink = (id: string, date = Date.now() - 1000): DrinkHistoryItem => ({
   id,
@@ -95,13 +101,21 @@ const drink = (id: string, date = Date.now() - 1000): DrinkHistoryItem => ({
   typeID: 1,
 });
 
-const cloudIds = () => fakeFirestore.history(UID).map(({ id }) => id);
+const cloudIds = () => fakeCloud.ids(UID);
+const cloudWeight = () => fakeCloud.users.get(UID)?.profile?.weight;
 const localIds = () => store.getState().drinkHistory.map(({ id }) => id);
 const modalText = () => {
   const { visible, modalContent } = store.getState().modal;
   return visible ? modalContent.modalText : null;
 };
 
+const serverProfile = {
+  gender: null,
+  exerciseLvl: null,
+  measurementSystem: null,
+  weight: null,
+  dailyHydrationGoal: 0,
+};
 const localMetrics = { ...initialUserMetrics, weight: 70 };
 const cloudMetrics = { ...initialUserMetrics, weight: 82 };
 
@@ -128,8 +142,9 @@ const signInMethods = [
 
 beforeEach(async () => {
   jest.clearAllMocks();
-  fakeFirestore.reset();
+  fakeCloud.reset();
   mockAuth.currentUser = null;
+  mockDisplayName = null;
   mockReauthenticate.mockImplementation(async () => {});
   store.dispatch(setHistory([]));
   store.dispatch(setUserAuth(initialUserAuth));
@@ -143,76 +158,97 @@ beforeEach(async () => {
 
 describe.each(signInMethods)("login with $method", ({ signIn }) => {
   it("uploads the local data on the first login", async () => {
-    fakeFirestore.users[UID] = { userAuth: { firstLogin: true } };
+    fakeCloud.setLegacyUser(UID, { userAuth: { firstLogin: true } });
     store.dispatch(setHistory([drink("local")]));
 
     await signIn();
 
     expect(cloudIds()).toEqual(["local"]);
-    expect(fakeFirestore.users[UID]).toMatchObject({
-      userMetrics: { weight: 70 },
-      userAuth: { firstLogin: false },
-    });
+    expect(localIds()).toEqual(["local"]);
+    expect(cloudWeight()).toBe(70);
     expect(store.getState().userData.userAuth.isLoggedIn).toBe(true);
   });
 
-  it("creates the data of a user without a document", async () => {
+  it("creates the data of a new user", async () => {
     store.dispatch(setHistory([drink("local")]));
+    store.dispatch(setUserAuth({ userName: "Anna" }));
 
     await signIn();
 
     expect(cloudIds()).toEqual(["local"]);
-    expect(fakeFirestore.users[UID]?.userAuth).toMatchObject({
+    expect(cloudWeight()).toBe(70);
+    expect(store.getState().userData.userAuth).toEqual({
+      isLoggedIn: true,
       uid: UID,
       email: "anna@example.com",
-      firstLogin: false,
+      userName: "Anna",
     });
-    expect(store.getState().userData.userAuth.isLoggedIn).toBe(true);
+    expect(mockDisplayName).toBe("Anna");
   });
 
-  it("loads the data of a returning user", async () => {
-    fakeFirestore.users[UID] = {
-      userAuth: { firstLogin: false },
-      userMetrics: cloudMetrics,
-      userDrinkHistory: [
-        drink("old", Date.now() - ONE_MONTH - 1000),
-        drink("recent"),
-      ],
-    };
+  it("loads the data on a second phone", async () => {
+    fakeCloud.sync(UID, {
+      add: [drink("old", Date.now() - ONE_MONTH - 1000), drink("recent")],
+      profile: { ...serverProfile, weight: 82, updatedAt: 1 },
+    });
+    mockDisplayName = "Anna";
+    store.dispatch(setHistory([drink("of somebody else")]));
 
     await signIn();
 
     expect(localIds()).toEqual(["recent"]);
     expect(cloudIds()).toEqual(["old", "recent"]);
     expect(store.getState().userData.userMetrics.weight).toBe(82);
+    expect(store.getState().userData.userAuth.userName).toBe("Anna");
   });
 
-  it("changes nothing and signs out when loading fails", async () => {
-    const user = {
-      userAuth: { firstLogin: false },
+  it("loads the data of a user who comes from an earlier version", async () => {
+    fakeCloud.setLegacyUser(UID, {
+      userAuth: { firstLogin: false, userName: "Anna" },
       userMetrics: cloudMetrics,
-      userDrinkHistory: [drink("cloud")],
-    };
-    fakeFirestore.users[UID] = user;
-    fakeFirestore.failingRequests = true;
-    store.dispatch(setHistory([drink("local")]));
+      userDrinkHistory: [
+        drink("old", Date.now() - ONE_MONTH - 1000),
+        drink("recent"),
+      ],
+    });
 
     await signIn();
 
-    expect(fakeFirestore.users[UID]).toEqual(user);
-    expect(localIds()).toEqual(["local"]);
-    expect(store.getState().userData.userAuth.isLoggedIn).toBe(false);
-    expect(mockSignOut).toHaveBeenCalledTimes(1);
-    expect(modalText()).toBe("error.dataFetchFailedErr");
+    expect(mockDisplayName).toBe("Anna");
+    expect(store.getState().userData.userAuth.userName).toBe("Anna");
+
+    expect(localIds()).toEqual(["recent"]);
+    expect(cloudIds()).toEqual(["old", "recent"]);
+    expect(store.getState().userData.userMetrics.weight).toBe(82);
   });
 
+  it.each(["isServerDown", "isFirestoreDown"] as const)(
+    "changes nothing and signs out when loading fails (%s)",
+    async (failure) => {
+      fakeCloud.setLegacyUser(UID, {
+        userAuth: { firstLogin: false },
+        userMetrics: cloudMetrics,
+        userDrinkHistory: [drink("cloud")],
+      });
+      fakeCloud[failure] = true;
+      store.dispatch(setHistory([drink("local")]));
+
+      await signIn();
+
+      expect(cloudIds()).toEqual([]);
+      expect(localIds()).toEqual(["local"]);
+      expect(store.getState().userData.userAuth.isLoggedIn).toBe(false);
+      expect(mockSignOut).toHaveBeenCalledTimes(1);
+      expect(modalText()).toBe("error.dataFetchFailedErr");
+    }
+  );
+
   it("includes drinks that were still waiting for their upload", async () => {
-    fakeFirestore.users[UID] = {
-      userAuth: { firstLogin: false },
-      userMetrics: cloudMetrics,
-      userDrinkHistory: [drink("cloud")],
-    };
-    await addDrinkToUserHistory(UID, drink("pending"), false);
+    fakeCloud.sync(UID, {
+      add: [drink("cloud", Date.now() - 2000)],
+      profile: { ...serverProfile, updatedAt: 1 },
+    });
+    await addDrinkToUserHistory(UID, drink("pending"));
 
     await signIn();
 
@@ -223,43 +259,71 @@ describe.each(signInMethods)("login with $method", ({ signIn }) => {
 
 describe("login with Apple", () => {
   it("keeps the history of older accounts without the firstLogin flag", async () => {
-    fakeFirestore.users[UID] = {
+    const both = drink("both", Date.now() - 2000);
+    fakeCloud.setLegacyUser(UID, {
       userAuth: { userName: "Anna" },
       userMetrics: cloudMetrics,
-      userDrinkHistory: [
-        drink("old", Date.now() - ONE_MONTH - 1000),
-        drink("both"),
-      ],
-    };
-    store.dispatch(setHistory([drink("both"), drink("local")]));
+      userDrinkHistory: [drink("old", Date.now() - ONE_MONTH - 1000), both],
+    });
+    store.dispatch(setHistory([both, drink("local")]));
 
     await signInWithApple();
 
     expect(cloudIds()).toEqual(["old", "both", "local"]);
     expect(localIds()).toEqual(["both", "local"]);
-    expect(fakeFirestore.users[UID]).toMatchObject({
-      userMetrics: { weight: 82 },
-      userAuth: { userName: "Anna", firstLogin: false },
-    });
+    expect(cloudWeight()).toBe(82);
+    expect(store.getState().userData.userAuth.userName).toBe("Anna");
     expect(store.getState().userData.userMetrics.weight).toBe(82);
   });
 
   it("signs out when the first upload fails, so that it can be repeated", async () => {
     store.dispatch(setHistory([drink("local")]));
-    const setDoc = jest
-      .spyOn(
-        jest.requireMock<{ setDoc: () => Promise<void> }>("firebase/firestore"),
-        "setDoc"
-      )
-      .mockRejectedValueOnce(new Error("unavailable"));
+    // The first sync only reads, the second one uploads
+    fakeCloud.duringSync = async () => {
+      fakeCloud.isServerDown = true;
+    };
 
     await signInWithApple();
     expect(store.getState().userData.userAuth.isLoggedIn).toBe(false);
     expect(localIds()).toEqual(["local"]);
 
-    setDoc.mockRestore();
+    fakeCloud.isServerDown = false;
     await signInWithApple();
     expect(cloudIds()).toEqual(["local"]);
+    expect(localIds()).toEqual(["local"]);
+  });
+
+  it("keeps the local drinks if the first upload stops halfway", async () => {
+    const many = Array.from({ length: 700 }, (_, i) =>
+      drink(`d${i}`, Date.now() - 100_000 + i)
+    );
+    store.dispatch(setHistory(many));
+    const realFetch = globalThis.fetch;
+    let count = 0;
+    globalThis.fetch = (async (...args: Parameters<typeof fetch>) => {
+      if (String(args[0]).endsWith("/v1/sync") && ++count === 3)
+        throw new Error("Network request failed");
+      return realFetch(...args);
+    }) as typeof fetch;
+
+    await signInWithApple();
+    expect(cloudIds()).toHaveLength(500);
+    expect(localIds()).toHaveLength(700);
+
+    await signInWithApple();
+    expect(cloudIds()).toHaveLength(700);
+    expect(localIds()).toHaveLength(700);
+  });
+
+  it("doesn't depend on saving the name", async () => {
+    mockUpdateProfile.mockRejectedValueOnce(new Error("unavailable"));
+
+    await signInWithApple();
+
+    expect(store.getState().userData.userAuth).toMatchObject({
+      isLoggedIn: true,
+      userName: "Apple user :)",
+    });
   });
 });
 
@@ -278,11 +342,12 @@ describe("registration", () => {
   };
 
   it("creates the user and sends the verification email", async () => {
+    store.dispatch(setUserAuth({ userName: "Anna" }));
+
     await register();
 
-    expect(fakeFirestore.users[UID]?.userAuth).toMatchObject({
-      firstLogin: true,
-    });
+    expect(mockDisplayName).toBe("Anna");
+    expect(store.getState().userData.userAuth.isLoggedIn).toBe(false);
     expect(mockSendVerification).toHaveBeenCalledTimes(1);
     expect(modalText()).toBe("settings.account.verifyEmail");
   });
@@ -314,29 +379,31 @@ describe("account deletion", () => {
     });
   };
 
-  const realFetch = globalThis.fetch;
+  /** Only the revocation, everything else goes to the fake cloud */
   const mockFetch = jest.fn<typeof fetch>();
   const answer = (status: number, body: object) =>
     ({ ok: status < 400, status, json: async () => body }) as Response;
   const signedInWith = (providerId: string) => {
-    mockAuth.currentUser = {
-      uid: UID,
-      providerData: [{ providerId }],
-      getIdToken: async () => "id-token",
-    };
+    mockAuth.currentUser = { ...fakeUser(UID), providerData: [{ providerId }] };
   };
 
   beforeEach(() => {
-    fakeFirestore.users[UID] = { userDrinkHistory: [drink("cloud")] };
+    fakeCloud.sync(UID, { add: [drink("cloud")] });
+    fakeCloud.setLegacyUser(UID, { userDrinkHistory: [drink("cloud")] });
     signedInWith("apple.com");
     mockAppleCode = "apple-code";
     mockFetch.mockReset().mockResolvedValue(answer(200, {}));
-    globalThis.fetch = mockFetch as typeof fetch;
+    const cloudFetch = globalThis.fetch;
+    globalThis.fetch = ((url: string, request) =>
+      url.includes("revokeToken")
+        ? mockFetch(url, request)
+        : cloudFetch(url, request)) as typeof fetch;
   });
 
-  afterEach(() => {
-    globalThis.fetch = realFetch;
-  });
+  const expectNoData = () => {
+    expect(fakeCloud.users.has(UID)).toBe(false);
+    expect(fakeCloud.legacyUsers.has(UID)).toBe(false);
+  };
 
   it("revokes the Apple token while the account still exists", async () => {
     mockFetch.mockImplementationOnce(async () => {
@@ -357,7 +424,7 @@ describe("account deletion", () => {
       providerId: "apple.com",
       tokenType: "CODE",
       token: "apple-code",
-      idToken: "id-token",
+      idToken: "token-of-anna",
     });
     expect(modalText()).toBe("settings.account.accountDeleted");
   });
@@ -378,7 +445,7 @@ describe("account deletion", () => {
 
     await removeAccount();
 
-    expect(fakeFirestore.users[UID]).toBeUndefined();
+    expectNoData();
     expect(mockDeleteUser).toHaveBeenCalledTimes(1);
     expect(modalText()).toBe("settings.account.accountDeleted");
   });
@@ -421,12 +488,34 @@ describe("account deletion", () => {
   });
 
   it("deletes the data and the account of an Apple user", async () => {
+    await addDrinkToUserHistory(UID, drink("pending"));
+
     await removeAccount();
 
-    expect(fakeFirestore.users[UID]).toBeUndefined();
+    expectNoData();
     expect(mockDeleteUser).toHaveBeenCalledTimes(1);
     expect(modalText()).toBe("settings.account.accountDeleted");
+    const keys = await AsyncStorage.getAllKeys();
+    expect(keys.filter((key) => key.includes(UID))).toEqual([]);
   });
+
+  it.each(["isServerDown", "isFirestoreDown"] as const)(
+    "keeps the account until all data is deleted (%s)",
+    async (failure) => {
+      fakeCloud[failure] = true;
+      await removeAccount();
+
+      expect(cloudIds()).toEqual(["cloud"]);
+      expect(mockDeleteUser).not.toHaveBeenCalled();
+      expect(modalText()).toBe("error.removeAccountErr");
+
+      fakeCloud[failure] = false;
+      await removeAccount();
+
+      expectNoData();
+      expect(mockDeleteUser).toHaveBeenCalledTimes(1);
+    }
+  );
 
   it("deletes nothing when the Apple confirmation fails", async () => {
     mockReauthenticate.mockRejectedValueOnce(new Error("canceled"));
