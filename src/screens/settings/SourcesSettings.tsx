@@ -90,7 +90,7 @@ function SourcesSettings() {
         <LinkButton
           fontSize={paragraphSmallFontSize}
           text={t("settings.sources.link_5")}
-          url="https://sites.google.com/view/drinky-faq/"
+          url={t("legal.supportUrl")}
         />
         <PrimaryText fontSize={paragraphSmallFontSize}>
           {t("settings.sources.text_5_2")}

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { PrimaryButton } from "@/components/buttons";
 import { CustomTextField } from "@/components/input";
+import { LegalLinks } from "@/components/settings/LegalLinks";
 
 import { CustomTextFieldInputType } from "@/enums/CustomTextFieldInputType";
 import { AccountSettingsState } from "@/enums/settings/AccountSettingsState";
@@ -101,6 +102,7 @@ function RegisterForm({
       <View style={styles.errorWrapper}>
         <Text style={styles.errorText}>{formErrors.confirmPassword}</Text>
       </View>
+      <LegalLinks hasConsent />
       <PrimaryButton isLoading={loading} onPress={handleOnRegister}>
         {t("settings.account.register").toUpperCase()}
       </PrimaryButton>

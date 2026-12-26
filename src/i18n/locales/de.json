@@ -138,6 +138,14 @@
     },
     "comingSoon": "Demnächst verfügbar..."
   },
+  "legal": {
+    "consent": "Wenn du dich anmeldest oder registrierst, akzeptierst du die Nutzungsbedingungen und stimmst zu, dass Drinky deine Getränke, dein Gewicht und dein Geschlecht auf einem Server in der EU speichert.",
+    "privacy": "Datenschutz",
+    "privacyUrl": "https://drinky.party/de/privacy",
+    "terms": "Nutzungsbedingungen",
+    "termsUrl": "https://drinky.party/de/terms",
+    "supportUrl": "https://drinky.party/de/support"
+  },
   "error": {
     "general": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
     "noInternetErr": "Keine Internetverbindung! Bitte überprüfe deine Verbindung und versuche es erneut.",

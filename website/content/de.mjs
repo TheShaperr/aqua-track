@@ -130,7 +130,7 @@ export default {
       [
         "legal-basis",
         "Warum wir das dürfen",
-        `<p>Deine Kontodaten verwenden wir, um dir das zu bieten, wofür du dich angemeldet hast (Art. 6 Abs. 1 lit. b DSGVO). Dein Gewicht, dein Geschlecht und deine Getränke, vor allem die alkoholischen, können etwas über deine Gesundheit verraten. Auf unserem Server speichern wir sie nur mit deiner ausdrücklichen Einwilligung (Art. 9 Abs. 2 lit. a DSGVO). Du kannst sie jederzeit widerrufen, indem du dein Konto löschst. Was davor passiert ist, bleibt rechtmäßig. Technische Daten verwenden wir, weil wir ein berechtigtes Interesse an einem sicheren und funktionierenden Dienst haben (Art. 6 Abs. 1 lit. f DSGVO). Dasselbe gilt, wenn wir deine E-Mails beantworten.</p>`,
+        `<p>Deine Kontodaten verwenden wir, um dir das zu bieten, wofür du dich angemeldet hast (Art. 6 Abs. 1 lit. b DSGVO). Dein Gewicht, dein Geschlecht und deine Getränke, vor allem die alkoholischen, können etwas über deine Gesundheit verraten. Auf unserem Server speichern wir sie nur mit deiner ausdrücklichen Einwilligung, die du in der App beim Anmelden oder Registrieren gibst (Art. 9 Abs. 2 lit. a DSGVO). Du kannst sie jederzeit widerrufen, indem du dein Konto löschst. Was davor passiert ist, bleibt rechtmäßig. Technische Daten verwenden wir, weil wir ein berechtigtes Interesse an einem sicheren und funktionierenden Dienst haben (Art. 6 Abs. 1 lit. f DSGVO). Dasselbe gilt, wenn wir deine E-Mails beantworten.</p>`,
       ],
       [
         "where",

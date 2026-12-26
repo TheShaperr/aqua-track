@@ -130,7 +130,7 @@ export default {
       [
         "legal-basis",
         "Mi alapján tehetjük ezt",
-        `<p>A fiókod adatait azért használjuk, hogy megkapd, amiért regisztráltál (GDPR 6. cikk (1) bekezdés b) pont). A testsúlyod, a nemed és az italaid, főleg az alkoholosak, az egészségedről is elárulhatnak valamit. Ezeket csak a kifejezett hozzájárulásoddal tároljuk a szerverünkön (GDPR 9. cikk (2) bekezdés a) pont). A hozzájárulást bármikor visszavonhatod, ha törlöd a fiókodat; ami addig történt, az jogszerű marad. A technikai adatokat azért használjuk, mert jogos érdekünk, hogy a szolgáltatás biztonságos legyen és működjön (GDPR 6. cikk (1) bekezdés f) pont). Ugyanez igaz arra is, amikor az e-mailjeidre válaszolunk.</p>`,
+        `<p>A fiókod adatait azért használjuk, hogy megkapd, amiért regisztráltál (GDPR 6. cikk (1) bekezdés b) pont). A testsúlyod, a nemed és az italaid, főleg az alkoholosak, az egészségedről is elárulhatnak valamit. Ezeket csak a kifejezett hozzájárulásoddal tároljuk a szerverünkön, amit az appban adsz meg, amikor bejelentkezel vagy regisztrálsz (GDPR 9. cikk (2) bekezdés a) pont). A hozzájárulást bármikor visszavonhatod, ha törlöd a fiókodat; ami addig történt, az jogszerű marad. A technikai adatokat azért használjuk, mert jogos érdekünk, hogy a szolgáltatás biztonságos legyen és működjön (GDPR 6. cikk (1) bekezdés f) pont). Ugyanez igaz arra is, amikor az e-mailjeidre válaszolunk.</p>`,
       ],
       [
         "where",

@@ -146,3 +146,15 @@ test("only alcohol starts the sober time", () => {
   assert.equal(minutesUntilSober(drink(beer, sample("beer"))), 5 * 60 + 44);
   assert.equal(minutesUntilSober(drink(beer, sample("water"))), 2 * 60 + 52);
 });
+
+test("the links in the app lead to existing pages", () => {
+  for (const lang of ["en", "de", "hu"]) {
+    const { legal } = JSON.parse(
+      read(website, "..", "src", "i18n", "locales", `${lang}.json`)
+    );
+    for (const key of ["privacyUrl", "termsUrl", "supportUrl"]) {
+      const [, path] = legal[key].match(/^https:\/\/drinky\.party(\/.+)$/);
+      assert.match(read(fileOf(path)), new RegExp(`<html lang="${lang}">`), legal[key]);
+    }
+  }
+});

@@ -138,6 +138,14 @@
     },
     "comingSoon": "Hamarosan elérhetô..."
   },
+  "legal": {
+    "consent": "Ha bejelentkezel vagy regisztrálsz, elfogadod a felhasználási feltételeket, és hozzájárulsz, hogy a Drinky az italaidat, a súlyodat és a nemedet egy EU-ban lévô szerveren tárolja.",
+    "privacy": "Adatvédelem",
+    "privacyUrl": "https://drinky.party/hu/privacy",
+    "terms": "Felhasználási feltételek",
+    "termsUrl": "https://drinky.party/hu/terms",
+    "supportUrl": "https://drinky.party/hu/support"
+  },
   "error": {
     "general": "Valami hiba történt. Próbáld újra!",
     "noInternetErr": "Nincs internetkapcsolat! Kérlek, ellenôrizd a kapcsolatodat, majd próbáld újra!",

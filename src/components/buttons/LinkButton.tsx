@@ -1,4 +1,4 @@
-import { TouchableOpacity } from "react-native";
+import { ColorValue, TouchableOpacity } from "react-native";
 import { ParamListBase, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
@@ -18,9 +18,10 @@ interface LinkButtonProps {
   url: string;
   text?: string;
   fontSize?: number;
+  textColor?: ColorValue;
 }
 
-function LinkButton({ url, text, fontSize }: LinkButtonProps) {
+function LinkButton({ url, text, fontSize, textColor }: LinkButtonProps) {
   const navigation = useNavigation<InAppBrowserNavigationProp>();
 
   const openInAppBrowser = () => {
@@ -33,7 +34,7 @@ function LinkButton({ url, text, fontSize }: LinkButtonProps) {
     <TouchableOpacity onPress={openInAppBrowser}>
       <PrimaryText
         fontSize={fontSize || paragraphMediumFontSize}
-        color={color.LIGHTBLUE}
+        color={textColor ?? color.LIGHTBLUE}
       >
         {text || url}
       </PrimaryText>
