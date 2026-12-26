@@ -147,6 +147,13 @@ test("only alcohol starts the sober time", () => {
   assert.equal(minutesUntilSober(drink(beer, sample("water"))), 2 * 60 + 52);
 });
 
+test("the page doesn't jump when the reset button comes and goes", () => {
+  const [, rule] = read(dist, "style.css").match(/\.reset\[hidden\] \{([^}]*)\}/);
+  assert.match(rule, /display: inline-block !important/);
+  assert.match(rule, /visibility: hidden/);
+  assert.match(read(dist, "glass.js"), /\.focus\(\{ preventScroll: true \}\)/);
+});
+
 test("the links in the app lead to existing pages", () => {
   for (const lang of ["en", "de", "hu"]) {
     const { legal } = JSON.parse(

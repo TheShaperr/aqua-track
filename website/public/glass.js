@@ -92,7 +92,7 @@ for (const button of demo.querySelectorAll("[data-ml]")) {
 reset.addEventListener("click", () => {
   state = start;
   show();
-  demo.querySelector("[data-ml]").focus();
+  demo.querySelector("[data-ml]").focus({ preventScroll: true });
 });
 
 demo.classList.add("ready");
