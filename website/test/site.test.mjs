@@ -8,7 +8,7 @@ import de from "../content/de.mjs";
 import en from "../content/en.mjs";
 import hu from "../content/hu.mjs";
 import { drink, levelOf, minutesUntilSober } from "../public/hydration.js";
-import { drinks, email, provider, samples } from "../src/site.mjs";
+import { appStoreUrl, drinks, email, provider, samples } from "../src/site.mjs";
 
 const website = join(import.meta.dirname, "..");
 const dist = join(website, "dist");
@@ -53,7 +53,7 @@ test("nothing is loaded from other websites and nothing is inline", () => {
     const html = read(dist, page);
     assert.doesNotMatch(html, /src="https?:/, page);
     assert.doesNotMatch(html, /<link rel="(stylesheet|icon|preload)" href="https?:/, page);
-    assert.doesNotMatch(html, /<script(?![^>]*src=)|<style| style="| on\w+="/, page);
+    assert.doesNotMatch(html, /<script(?! type="application\/ld\+json">)(?![^>]*src=)|<style| style="| on\w+="/, page);
   }
   assert.doesNotMatch(read(dist, "style.css"), /https?:/);
   assert.doesNotMatch(read(dist, "glass.js") + read(dist, "lang.js"), /cookie|localStorage|fetch/);
@@ -163,6 +163,37 @@ test("a new picture of the app gets a new address, browsers keep the old one", (
     assert.equal(path, `/img/screens/${lang}-home.webp`);
     assert.equal(version, hash.slice(0, 8));
   }
+});
+
+test("search engines get valid facts about the app", () => {
+  for (const [folder, texts] of [["", en], ["de", de], ["hu", hu]]) {
+    const html = read(dist, folder, "index.html");
+    const scripts = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)];
+    assert.equal(scripts.length, 1);
+    const data = JSON.parse(scripts[0][1]);
+    assert.equal(data["@context"], "https://schema.org");
+    const [site, app] = data["@graph"];
+    assert.equal(site["@type"], "WebSite");
+    assert.equal(app["@type"], "MobileApplication");
+    assert.equal(app.description, texts.home.description);
+    assert.ok(html.includes(`<link rel="canonical" href="${app.url}">`));
+    assert.ok(html.includes(`href="${app.installUrl}"`));
+    assert.ok(existsSync(fileOf(new URL(app.image).pathname)));
+    assert.equal(app.offers.price, "0");
+    assert.doesNotMatch(scripts[0][1], /"(aggregateRating|review)"/);
+  }
+});
+
+test("llms.txt has a title, a summary and links to existing pages", () => {
+  const text = read(dist, "llms.txt");
+  assert.match(text, /^# Drinky\n\n> .+\n\n## /);
+  assert.doesNotMatch(text, /undefined|<|&/);
+  const links = [...text.matchAll(/^- \[.+\]\((.+)\): .+$/gm)].map(([, link]) => link);
+  assert.equal(links.length, 7);
+  for (const link of links.filter((link) => link.startsWith("https://drinky.party"))) {
+    assert.ok(existsSync(fileOf(new URL(link).pathname)), link);
+  }
+  assert.ok(links.includes(appStoreUrl));
 });
 
 test("the links in the app lead to existing pages", () => {

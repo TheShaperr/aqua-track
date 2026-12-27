@@ -9,6 +9,8 @@ Home page, privacy policy, terms and support page on https://drinky.party, in En
 | `public/` | files that are published as they are: styles, scripts, pictures, font, headers |
 | `test/` | checks links, languages and that the numbers match the app |
 
+The build also writes `sitemap.txt`, `robots.txt` and `llms.txt` (overview for language models). The home pages contain facts about the app as JSON-LD, both are in `src/pages.mjs`.
+
 `npm test` builds the website into `dist/` and runs the tests, nothing has to be installed.
 
 ## Changing the privacy policy or the terms

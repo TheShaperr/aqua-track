@@ -56,6 +56,7 @@ export default {
         "A goal that fits you",
         "Worked out from your weight and how much you exercise.",
       ],
+      ["iPhone and iPad", "In English, German and Hungarian."],
     ],
     warning:
       "The sober time is a rough estimate. Never use it to decide whether you can drive.",

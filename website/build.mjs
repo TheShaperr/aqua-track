@@ -5,7 +5,13 @@ import { fileURLToPath } from "node:url";
 import de from "./content/de.mjs";
 import en from "./content/en.mjs";
 import hu from "./content/hu.mjs";
-import { homePage, legalPage, notFoundPage, supportPage } from "./src/pages.mjs";
+import {
+  homePage,
+  legalPage,
+  llmsText,
+  notFoundPage,
+  supportPage,
+} from "./src/pages.mjs";
 import { origin } from "./src/site.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -30,6 +36,7 @@ const addresses = pages.map(
 const files = [
   ...pages,
   ["404.html", notFoundPage(languages)],
+  ["llms.txt", llmsText(languages)],
   ["sitemap.txt", `${addresses.join("\n")}\n`],
   ["robots.txt", `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.txt\n`],
 ];

@@ -93,6 +93,42 @@ ${body}
 const storeBadge = ({ lang, home }) =>
   `<a class="store" href="${appStoreUrl}"><img src="/img/app-store-${lang}.svg" alt="${home.badge}" height="56"></a>`;
 
+/** Facts about the website and the app for search engines, nothing that the page doesn't say */
+const structuredData = ({ lang, home }, languages) => {
+  const person = { "@type": "Person", name: provider };
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${origin}/#website`,
+        name: "Drinky",
+        url: `${origin}/`,
+        inLanguage: languages.map((other) => other.lang),
+        publisher: person,
+      },
+      {
+        "@type": "MobileApplication",
+        "@id": `${origin}/#app`,
+        name: "Drinky",
+        description: plain(home.description),
+        url: `${origin}${pathOf(lang)}`,
+        image: `${origin}/img/share.png`,
+        operatingSystem: "iOS, iPadOS",
+        applicationCategory: "HealthApplication",
+        inLanguage: languages.map((other) => other.lang),
+        installUrl: appStoreUrl,
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+        author: person,
+      },
+    ],
+  };
+  // A "<" in a text must not end the script
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  return `<script type="application/ld+json">${json}</script>\n`;
+};
+
 const homePage = (texts, languages) => {
   const { lang, home, time } = texts;
 
@@ -118,7 +154,7 @@ const homePage = (texts, languages) => {
     page: "",
     title: home.title,
     description: home.description,
-    head: `${lang === "en" ? '<script src="/lang.js"></script>\n' : ""}<script src="/glass.js" type="module"></script>\n`,
+    head: `${lang === "en" ? '<script src="/lang.js"></script>\n' : ""}<script src="/glass.js" type="module"></script>\n${structuredData(texts, languages)}`,
     body: `<section class="hero">
   <div class="pitch">
     <h1>${home.heading}</h1>
@@ -226,4 +262,33 @@ const notFoundPage = (languages) => `<!doctype html>
 </html>
 `;
 
-export { homePage, legalPage, notFoundPage, supportPage };
+/** Overview for language models, see llmstext.org */
+const llmsText = (languages) => {
+  const english = languages.find(({ lang }) => lang === "en");
+  const link = (name, url, text) => `- [${name}](${url}): ${text}`;
+  const translations = languages
+    .filter((texts) => texts !== english)
+    .map((texts) => link(texts.name, `${origin}${pathOf(texts.lang)}`, texts.home.title));
+
+  return `# Drinky
+
+> ${english.home.description}
+
+## App
+
+${link("Home page", `${origin}/`, "what the app does, with a glass to try out")}
+${link("App Store", appStoreUrl, "download for iPhone and iPad")}
+
+## Help and legal
+
+${["support", "privacy", "terms"]
+  .map((page) => link(english[page].title, `${origin}/${page}`, english[page].description))
+  .join("\n")}
+
+## Other languages
+
+${translations.join("\n")}
+`;
+};
+
+export { homePage, legalPage, llmsText, notFoundPage, supportPage };
