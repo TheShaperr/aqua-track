@@ -180,10 +180,12 @@ function Face({ mood }: { mood: GlassMood }) {
       ) : (
         <Path testID="eye" d="M557 704a35.5 35.5 0 0 1 71 0" />
       )}
+      {/* Without the keys, the flat mouth would keep the missing stroke of the smile */}
       {mood === "thirsty" ? (
-        <Path testID="flat-mouth" d="M480 764h64" />
+        <Path key="flat-mouth" testID="flat-mouth" d="M480 764h64" />
       ) : (
         <Path
+          key="smile"
           testID="smile"
           fill={LINE_COLOR}
           stroke="none"

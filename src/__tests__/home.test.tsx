@@ -144,6 +144,17 @@ describe("glass on the home screen", () => {
     expect(count(DrinkSummaryCard)).toBe(0);
   });
 
+  it("draws a new mouth when the last drink is removed, instead of changing the smile", async () => {
+    await show(drink(WATER, 1500));
+    const [smile] = screen.root.findAllByProps({ testID: "smile" });
+    expect(smile).toBeDefined();
+
+    await setDrinks();
+    const [flatMouth] = screen.root.findAllByProps({ testID: "flat-mouth" });
+    expect(flatMouth).toBeDefined();
+    expect(flatMouth === smile).toBe(false);
+  });
+
   it("is as full as the goal is reached", async () => {
     await show(drink(WATER, 1500), drink(COFFEE, 200));
 

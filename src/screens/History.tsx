@@ -61,6 +61,7 @@ function History() {
         data={drinkHistory}
         rowsOfListItemsOnScreen={numberOfRows}
         minItemHeight={historyItemMinHeight}
+        animatesRemoval
         wrapperStyles={styles.listWrapper}
         renderItem={({ item }) => (
           <HistoryItem
