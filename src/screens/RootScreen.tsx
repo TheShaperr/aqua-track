@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { MainHeader } from "@/components/MainHeader";
 import { IntakeInfoCard } from "@/components/intakeCard/IntakeInfoCard";
 import { SettingsButton } from "@/components/buttons";
-import { GradientWrapper } from "@/components/wrappers";
+import { FadeInOnFocus, GradientWrapper } from "@/components/wrappers";
 import { PrimaryText } from "@/components/texts";
 import { DrinkSummaryCard, TipCard } from "@/components/cards";
 import { HydrationGlass } from "@/components/glass";
@@ -78,7 +78,10 @@ function RootScreen() {
         <View style={styles.glassWrapper}>
           <HydrationGlass onPress={hasDrinks ? openStatistics : undefined} />
         </View>
-        <View style={styles.contentWrapper}>
+        <FadeInOnFocus
+          key={hasDrinks ? "summary" : "tip"}
+          style={styles.contentWrapper}
+        >
           {hasDrinks ? (
             <DrinkSummaryCard onPress={openStatistics} />
           ) : (
@@ -91,7 +94,7 @@ function RootScreen() {
               </PrimaryText>
             </TipCard>
           )}
-        </View>
+        </FadeInOnFocus>
         {hasDrinks && isStatisticsOpen && (
           <BottomSheet onClose={closeStatistics}>
             <Statistics />

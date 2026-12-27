@@ -1,4 +1,10 @@
-import { View, Pressable, Text, StyleSheet, ViewStyle } from "react-native";
+import { useEffect, useState } from "react";
+import { View, Pressable, StyleSheet, ViewStyle } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { TabNavigationState, ParamListBase } from "@react-navigation/native";
 import { BottomTabNavigationEventMap } from "@react-navigation/bottom-tabs";
 import { NavigationHelpers } from "@react-navigation/native";
@@ -12,6 +18,7 @@ import { color, CONTENT_MAX_WIDTH, shadow, fontFamily } from "@/utils/constants"
 import {
   customTabBarFontSize,
   customTabBarRadius,
+  tabHighlightDuration,
 } from "@/utils/constants/components";
 
 import { DrinkRouteName } from "@/enums/routes/DrinkRouteName";
@@ -22,9 +29,57 @@ interface CustomTabBarProps {
   navigation: NavigationHelpers<ParamListBase, BottomTabNavigationEventMap>;
 }
 
+interface TabLayout {
+  x: number;
+  width: number;
+}
+
+const highlightTiming = { duration: tabHighlightDuration };
+
+/** Background of the focused tab, moves from one tab to the other */
+function TabHighlight({ x, width }: TabLayout) {
+  const shownX = useSharedValue(x);
+
+  useEffect(() => {
+    shownX.value = withTiming(x, highlightTiming);
+  }, [x]);
+
+  const positionStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: shownX.value }],
+  }));
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[scaledStyles.highlight, { width }, positionStyle]}
+    >
+      <View style={[styles.container, styles.focused]} />
+    </Animated.View>
+  );
+}
+
+function TabLabel({ label, isFocused }: { label: string; isFocused: boolean }) {
+  const colorStyle = useAnimatedStyle(() => ({
+    color: withTiming(isFocused ? color.WHITE : color.LIGHTBLUE, highlightTiming),
+  }));
+
+  return (
+    <Animated.Text
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      style={[scaledStyles.text, { fontSize: customTabBarFontSize }, colorStyle]}
+    >
+      {label}
+    </Animated.Text>
+  );
+}
+
 function CustomTabBar({ state, navigation }: CustomTabBarProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+
+  const [tabLayouts, setTabLayouts] = useState<Record<string, TabLayout>>({});
+  const focusedLayout = tabLayouts[state.routes[state.index]?.name ?? ""];
 
   return (
     <View
@@ -35,6 +90,7 @@ function CustomTabBar({ state, navigation }: CustomTabBarProps) {
       ]}
     >
       <View style={[{ flexDirection: "row" }, scaledStyles.navigationBar]}>
+        {focusedLayout && <TabHighlight {...focusedLayout} />}
         {state.routes.map((route, index) => {
           let label = "";
 
@@ -48,14 +104,6 @@ function CustomTabBar({ state, navigation }: CustomTabBarProps) {
           }
 
           const isFocused = state.index === index;
-
-          const dynamicBgStyle = {
-            backgroundColor: isFocused ? color.LIGHTBLUE : color.WHITE,
-          };
-
-          const dynamicTextStyle = {
-            color: isFocused ? color.WHITE : color.LIGHTBLUE,
-          };
 
           const onPress = () => {
             if (!isFocused) {
@@ -83,19 +131,22 @@ function CustomTabBar({ state, navigation }: CustomTabBarProps) {
                 key={label}
                 onPress={onPress}
                 style={scaledStyles.wrapper}
+                onLayout={({ nativeEvent }) => {
+                  const { x, width } = nativeEvent.layout;
+                  setTabLayouts((layouts) => ({
+                    ...layouts,
+                    [route.name]: { x, width },
+                  }));
+                }}
               >
-                <View style={[styles.container, dynamicBgStyle]}>
-                  <Text
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    style={[
-                      scaledStyles.text,
-                      dynamicTextStyle,
-                      { fontSize: customTabBarFontSize },
-                    ]}
-                  >
-                    {label}
-                  </Text>
+                <View
+                  style={[
+                    styles.container,
+                    // Until the size of the tabs is known
+                    isFocused && !focusedLayout && styles.focused,
+                  ]}
+                >
+                  <TabLabel label={label} isFocused={isFocused} />
                 </View>
               </Pressable>
             );
@@ -111,6 +162,13 @@ export { CustomTabBar };
 const scaledStyles = ScaledSheet.create({
   wrapper: {
     flex: 1,
+    padding: "9@ms",
+  },
+  highlight: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 0,
     padding: "9@ms",
   },
   navigationBarWrapper: {
@@ -143,5 +201,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: "5%",
     justifyContent: "center",
     alignItems: "center",
+  },
+  focused: {
+    backgroundColor: color.LIGHTBLUE,
   },
 });
