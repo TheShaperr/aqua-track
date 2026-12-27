@@ -165,6 +165,18 @@ test("a new picture of the app gets a new address, browsers keep the old one", (
   }
 });
 
+test("the sitemap has exactly the canonical addresses and robots.txt leads to it", () => {
+  const canonical = pages
+    .filter((page) => page !== "404.html")
+    .map((page) => read(dist, page).match(/<link rel="canonical" href="([^"]+)">/)[1]);
+  assert.deepEqual(read(dist, "sitemap.txt").trim().split("\n").sort(), canonical.sort());
+  assert.match(read(dist, "404.html"), /<meta name="robots" content="noindex">/);
+  assert.equal(
+    read(dist, "robots.txt"),
+    "User-agent: *\nAllow: /\nSitemap: https://drinky.party/sitemap.txt\n"
+  );
+});
+
 test("search engines get valid facts about the app", () => {
   for (const [folder, texts] of [["", en], ["de", de], ["hu", hu]]) {
     const html = read(dist, folder, "index.html");
