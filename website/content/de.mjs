@@ -56,6 +56,7 @@ export default {
         "Ein Ziel, das zu dir passt",
         "Berechnet aus deinem Gewicht und danach, wie viel Sport du machst.",
       ],
+      ["iPhone und iPad", "Auf Deutsch, Englisch und Ungarisch."],
     ],
     warning:
       "Die Zeit bis nüchtern ist nur grob geschätzt. Entscheide nie danach, ob du noch fahren kannst.",

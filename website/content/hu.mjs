@@ -56,6 +56,7 @@ export default {
         "Rád szabott cél",
         "A súlyodból és abból számoljuk, mennyit sportolsz.",
       ],
+      ["iPhone és iPad", "Magyarul, angolul és németül."],
     ],
     warning:
       "A kijózanodás ideje csak durva becslés. Soha ne ez alapján döntsd el, hogy vezethetsz-e.",
