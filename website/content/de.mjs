@@ -37,7 +37,7 @@ export default {
     try: "Na los, trink was:",
     reset: "Von vorne",
     note: "Gerechnet wie in der App, für jemanden mit 75\u00a0kg.",
-    screen: "Startseite von Drinky mit den Getränken von heute als Ring",
+    screen: "Startseite von Drinky mit einem Glas, das sich im Laufe des Tages füllt",
     worthHeading: "Nicht jeder Schluck zählt gleich viel",
     fills: "Füllt dein Glas",
     fillsText: "So viel vom Getränk zählt für dein Tagesziel.",
