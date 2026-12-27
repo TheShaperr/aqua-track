@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals
 import { ComponentType } from "react";
 import { act, create, ReactTestRenderer } from "react-test-renderer";
 import { Provider } from "react-redux";
-import { LayoutChangeEvent, Text, View } from "react-native";
+import { LayoutChangeEvent, StyleSheet, Text, View } from "react-native";
 import { VictoryPie } from "victory-native";
 
 import store from "@/store";
@@ -78,6 +78,17 @@ describe("pie chart", () => {
   const texts = () =>
     screen.root.findAllByType(Text).map(({ props }) => props.children);
 
+  /** The size is the one of the pie, or of everything if `target` is the wrapper */
+  const setSize = (target: "wrapper" | "pie", width: number, height: number) =>
+    act(async () => {
+      const views = screen.root
+        .findAllByType(View)
+        .filter(({ props }) => props.onLayout);
+      views[target === "wrapper" ? 0 : 1]!.props.onLayout?.({
+        nativeEvent: { layout: { x: 0, y: 0, width, height } },
+      } as LayoutChangeEvent);
+    });
+
   const show = async (width: number, height: number) => {
     await act(async () => {
       screen = create(
@@ -86,15 +97,12 @@ describe("pie chart", () => {
         </Provider>
       );
     });
-    const pieWrapper = screen.root
-      .findAllByType(View)
-      .find(({ props }) => props.onLayout);
-    await act(async () => {
-      pieWrapper!.props.onLayout?.({
-        nativeEvent: { layout: { x: 0, y: 0, width, height } },
-      } as LayoutChangeEvent);
-    });
+    await setSize("pie", width, height);
   };
+
+  const direction = () =>
+    StyleSheet.flatten(screen.root.findAllByType(View)[0]!.props.style)
+      ?.flexDirection;
 
   const pie = () => screen.root.findAllByType(VictoryPie as ComponentType<PieProps>)[0]!.props;
 
@@ -136,6 +144,18 @@ describe("pie chart", () => {
 
     expect(pie().width).toBe(120);
     expect(pie().height).toBe(120);
+  });
+
+  it("has the legend beside it only if there is little height", async () => {
+    await show(300, 200);
+    expect(direction()).toBeUndefined();
+
+    await setSize("wrapper", 800, 300);
+    expect(direction()).toBe("row");
+
+    // A sheet on a tablet, also when the tablet is turned
+    await setSize("wrapper", 520, 560);
+    expect(direction()).toBeUndefined();
   });
 
   it("has labels only on slices with enough room", async () => {

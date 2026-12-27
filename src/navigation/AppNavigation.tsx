@@ -1,6 +1,6 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 
 import { CustomTabBar } from "@/navigation/CustomTabBar";
 
@@ -34,7 +34,14 @@ import { StartupRouteName } from "@/enums/routes/StartupRouteName";
 
 import { CalculateDailyIntake } from "@/screens/startup/CalculateDailyIntake";
 import { DeleteAccount } from "@/screens/DeleteAccount";
+import { StatisticsSheet } from "@/screens/StatisticsSheet";
 import InAppBrowser from "@/screens/InAppBrowser";
+
+import {
+  sheetHeight,
+  sheetHeightWide,
+  sheetWideMinWidth,
+} from "@/utils/constants/components";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -105,6 +112,8 @@ function StartupNavigation({
 }
 
 function MainNavigation() {
+  const isWide = useWindowDimensions().width >= sheetWideMinWidth;
+
   return (
     <Stack.Navigator
       initialRouteName={MainRouteName.HomeTabs}
@@ -119,6 +128,16 @@ function MainNavigation() {
         name={MainRouteName.HomeTabs}
         component={HomeTabs}
         options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={MainRouteName.Statistics}
+        component={StatisticsSheet}
+        options={{
+          // The sheet of the system, which can be swiped down
+          presentation: "formSheet",
+          sheetAllowedDetents: [isWide ? sheetHeightWide : sheetHeight],
+          sheetGrabberVisible: true,
+        }}
       />
       <Stack.Screen name={DrinkRouteName.DrinkAmount} component={DrinkAmount} />
       <Stack.Screen
