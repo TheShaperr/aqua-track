@@ -37,7 +37,7 @@ export default {
     try: "Go on, have a drink:",
     reset: "Start over",
     note: "Calculated like in the app, for someone who weighs 75\u00a0kg.",
-    screen: "Home screen of Drinky with today's drinks as a ring",
+    screen: "Home screen of Drinky with a glass that fills up during the day",
     worthHeading: "Not every sip counts the same",
     fills: "Fills your glass",
     fillsText: "This much of the drink counts towards your daily goal.",

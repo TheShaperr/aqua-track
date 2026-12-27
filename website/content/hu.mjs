@@ -37,7 +37,7 @@ export default {
     try: "Na, igyál valamit:",
     reset: "Elölről",
     note: "Az app képletével, 75\u00a0kilóra számolva.",
-    screen: "A Drinky kezdőlapja a mai italokkal egy gyűrűben",
+    screen: "A Drinky kezdőlapja egy pohárral, ami a nap során megtelik",
     worthHeading: "Nem minden korty ér ugyanannyit",
     fills: "Tölti a poharad",
     fillsText: "Az ital ennyi része számít bele a napi célodba.",
