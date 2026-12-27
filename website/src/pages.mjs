@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+
 import { glass } from "./glass.mjs";
 import {
   appStoreId,
@@ -22,6 +25,14 @@ const percent = (factor, lang) =>
 
 const drinkImage = (id, size) =>
   `<img src="/img/drinks/${drinks.find((drink) => drink.id === id).image}.webp" alt="" width="${size}" height="${size}">`;
+
+/** Browsers keep pictures for a week, a changed picture needs a new address */
+const screenImage = (lang) => {
+  const path = `/img/screens/${lang}-home.webp`;
+  const file = readFileSync(new URL(`../public${path}`, import.meta.url));
+  const version = createHash("sha256").update(file).digest("hex").slice(0, 8);
+  return `${path}?v=${version}`;
+};
 
 const layout = ({ texts, languages, page, title, description, head = "", body }) => {
   const { lang, nav, footer, place } = texts;
@@ -132,7 +143,7 @@ const homePage = (texts, languages) => {
   </div>
 </section>
 <section class="facts">
-  <img class="screen" src="/img/screens/${lang}-home.webp" alt="${home.screen}" width="640" height="1391" loading="lazy">
+  <img class="screen" src="${screenImage(lang)}" alt="${home.screen}" width="640" height="1391" loading="lazy">
   <div>
     <h2>${home.factsHeading}</h2>
     <dl>${facts.join("\n")}</dl>
