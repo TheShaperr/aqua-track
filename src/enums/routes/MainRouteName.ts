@@ -4,5 +4,6 @@ export enum MainRouteName {
   Settings = "Settings",
   DeleteAccount = "DeleteAccount",
   History = "History",
+  Statistics = "Statistics",
   InAppBrowser = "InAppBrowser",
 }

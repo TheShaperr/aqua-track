@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { useNavigation, ParamListBase } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -12,9 +12,6 @@ import { FadeInOnFocus, GradientWrapper } from "@/components/wrappers";
 import { PrimaryText } from "@/components/texts";
 import { DrinkSummaryCard, TipCard } from "@/components/cards";
 import { HydrationGlass } from "@/components/glass";
-import { BottomSheet } from "@/components/modals";
-
-import { Statistics } from "@/screens/Statistics";
 
 import { MainRouteName } from "@/enums/routes/MainRouteName";
 
@@ -33,12 +30,10 @@ function RootScreen() {
   const { t } = useTranslation();
 
   const [tipString, setTipString] = useState("Hmmm...");
-  const [isStatisticsOpen, setIsStatisticsOpen] = useState(false);
 
   const hasDrinks = drinkHistory.length > 0;
 
-  const openStatistics = () => setIsStatisticsOpen(true);
-  const closeStatistics = useCallback(() => setIsStatisticsOpen(false), []);
+  const openStatistics = () => navigation.navigate(MainRouteName.Statistics);
 
   const handleOnPressTipCard = () => {
     setTipString(getTip());
@@ -47,11 +42,6 @@ function RootScreen() {
   useEffect(() => {
     setTipString(getTip());
   }, []);
-
-  /** The day can end while the statistics are open */
-  useEffect(() => {
-    if (!hasDrinks) closeStatistics();
-  }, [hasDrinks]);
 
   /**
    * Rerender component every minute
@@ -95,11 +85,6 @@ function RootScreen() {
             </TipCard>
           )}
         </FadeInOnFocus>
-        {hasDrinks && isStatisticsOpen && (
-          <BottomSheet onClose={closeStatistics}>
-            <Statistics />
-          </BottomSheet>
-        )}
         <StatusBar style="auto" />
       </View>
     </GradientWrapper>

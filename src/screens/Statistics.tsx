@@ -1,9 +1,4 @@
-import {
-  LayoutChangeEvent,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { LayoutChangeEvent, StyleSheet, View } from "react-native";
 import { VictoryPie } from "victory-native";
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
@@ -22,6 +17,7 @@ import {
   pieCornerRadius,
   pieInnerRadius,
   pieLabelMinPercent,
+  pieLandscapeRatio,
   pieLegendDotSize,
   pieLegendGap,
   pieLegendMaxRows,
@@ -34,15 +30,20 @@ import { useDisplayUnits, useTodaysDrinks } from "@/hooks";
 function Statistics() {
   const drinkHistory = useTodaysDrinks();
   const { displayTotalVolume, displayVolumeUnit } = useDisplayUnits();
-  const { width, height } = useWindowDimensions();
+  const [isLandscape, setIsLandscape] = useState(false);
   const [diameter, setDiameter] = useState(0);
   const [_, setIsFocused] = useState(false); // State to trigger rerender
 
-  const isLandscape = width > height;
   const radius = diameter / 2;
 
   const shares = getDrinkShares(drinkHistory);
   const totalQuantity = displayTotalVolume(drinkHistory);
+
+  /** The sheet can be upright on a landscape screen, so the window says nothing */
+  const handleOnLayoutWrapper = ({ nativeEvent }: LayoutChangeEvent) => {
+    const { width, height } = nativeEvent.layout;
+    setIsLandscape(width > height * pieLandscapeRatio);
+  };
 
   /** The pie takes the room which the legend leaves */
   const handleOnLayout = ({ nativeEvent }: LayoutChangeEvent) => {
@@ -59,7 +60,10 @@ function Statistics() {
   );
 
   return (
-    <View style={[styles.wrapper, isLandscape && styles.wrapperLandscape]}>
+    <View
+      style={[styles.wrapper, isLandscape && styles.wrapperLandscape]}
+      onLayout={handleOnLayoutWrapper}
+    >
       <View style={styles.pieWrapper} onLayout={handleOnLayout}>
         {diameter > 0 && (
           <VictoryPie

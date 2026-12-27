@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, create, ReactTestRenderer } from "react-test-renderer";
 import { Provider } from "react-redux";
-import { LayoutChangeEvent, Modal, Text, View } from "react-native";
+import { LayoutChangeEvent, Text, View } from "react-native";
 
 import store from "@/store";
 import { setHistory } from "@/store/drinkHistory";
@@ -10,8 +10,8 @@ import { DrinkSummaryCard, TipCard } from "@/components/cards";
 import { Glass } from "@/components/glass";
 import { SettingsButton } from "@/components/buttons";
 import { RootScreen } from "@/screens/RootScreen";
-import { Statistics } from "@/screens/Statistics";
 
+import { MainRouteName } from "@/enums/routes/MainRouteName";
 import { MeasurementSystem } from "@/enums/settings/MeasurementSystem";
 
 const mockNavigate = jest.fn();
@@ -109,11 +109,6 @@ const glassButton = () =>
 const press = ({ props }: { props: { onPress?: unknown } }) =>
   act(async () => {
     (props.onPress as (() => void) | undefined)?.();
-  });
-
-const finishAnimations = () =>
-  act(async () => {
-    jest.advanceTimersByTime(1000);
   });
 
 beforeEach(() => {
@@ -239,48 +234,25 @@ describe("short statistics below the glass", () => {
 });
 
 describe("statistics", () => {
-  const open = () => press(glassButton());
-
-  it("open from the glass and from the card, and close again", async () => {
+  it("open from the glass and from the card", async () => {
     await show(drink(WATER, 500));
-    expect(count(Statistics)).toBe(0);
 
-    await open();
-    expect(count(Statistics)).toBe(1);
-
-    await press(byLabel("button.back"));
-    await finishAnimations();
-    expect(count(Statistics)).toBe(0);
+    await press(glassButton());
+    expect(mockNavigate.mock.calls).toEqual([[MainRouteName.Statistics]]);
 
     await press(screen.root.findAllByType(DrinkSummaryCard)[0]!);
-    expect(count(Statistics)).toBe(1);
-
-    await act(async () => {
-      const { onRequestClose } = screen.root.findAllByType(Modal)[0]!.props;
-      (onRequestClose as () => void)();
-    });
-    await finishAnimations();
-    expect(count(Statistics)).toBe(0);
+    expect(mockNavigate.mock.calls).toEqual([
+      [MainRouteName.Statistics],
+      [MainRouteName.Statistics],
+    ]);
   });
 
   it("do not open without drinks", async () => {
     await show();
 
     expect(glassButton().props.disabled).toBe(true);
-    await open();
-    expect(count(Statistics)).toBe(0);
-  });
-
-  it("close when the day ends, and stay closed after the next drink", async () => {
-    await show(drink(WATER, 500));
-    await open();
-
-    await setDrinks();
-    expect(count(Statistics)).toBe(0);
-    expect(count(TipCard)).toBe(1);
-
-    await setDrinks(drink(WATER, 250));
-    expect(count(Statistics)).toBe(0);
+    await press(glassButton());
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });
 

@@ -13,6 +13,9 @@ const pieLabelMinPercent = 8;
 /** More drinks need a second column beside the pie */
 const pieLegendMaxRows = 6;
 
+/** The legend is beside the pie if the space is that much wider than high */
+const pieLandscapeRatio = 1.5;
+
 const pieLegendDotSize = ms(12);
 const pieLegendGap = ms(8);
 
@@ -23,6 +26,7 @@ export {
   pieCornerRadius,
   pieLabelMinPercent,
   pieLegendMaxRows,
+  pieLandscapeRatio,
   pieLegendDotSize,
   pieLegendGap,
 };
