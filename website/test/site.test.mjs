@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -19,7 +20,7 @@ const pages = readdirSync(dist, { recursive: true }).filter((file) =>
 
 /** File behind an address, found like on Cloudflare */
 const fileOf = (address) => {
-  const [path] = address.split("#");
+  const [path] = address.split(/[?#]/);
   if (path.endsWith("/")) return join(dist, path, "index.html");
   return existsSync(join(dist, `${path}.html`))
     ? join(dist, `${path}.html`)
@@ -152,6 +153,16 @@ test("the page doesn't jump when the reset button comes and goes", () => {
   assert.match(rule, /display: inline-block !important/);
   assert.match(rule, /visibility: hidden/);
   assert.match(read(dist, "glass.js"), /\.focus\(\{ preventScroll: true \}\)/);
+});
+
+test("a new picture of the app gets a new address, browsers keep the old one", () => {
+  for (const [folder, lang] of [["", "en"], ["de", "de"], ["hu", "hu"]]) {
+    const html = read(dist, folder, "index.html");
+    const [, path, version] = html.match(/class="screen" src="([^"?]+)\?v=(\w+)"/);
+    const hash = createHash("sha256").update(readFileSync(join(dist, path))).digest("hex");
+    assert.equal(path, `/img/screens/${lang}-home.webp`);
+    assert.equal(version, hash.slice(0, 8));
+  }
 });
 
 test("the links in the app lead to existing pages", () => {
