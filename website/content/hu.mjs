@@ -101,7 +101,7 @@ export default {
     description:
       "Milyen adatokat használ a Drinky, hol tárolja őket, és hogyan törölheted őket.",
     intro: [
-      "A Drinkyben nincs reklám, nincs elemzés és nincs követés. Nem adunk el adatot, és nem is keresünk vele pénzt.",
+      "A Drinkyben nincs reklám, nincs külső elemzőszolgáltatás és nincs követés. Nem adunk el adatot, és nem is keresünk vele pénzt.",
       "Fiók nélkül az italaid és a profilod a telefonodon maradnak. Ha van fiókod, egy másolat az EU-ban lévő szerverünkre is felkerül, hogy minden eszközödön meglegyen. Az appban bármikor törölheted.",
     ],
     sections: [
@@ -119,6 +119,7 @@ export default {
 <p>Mit ittál, mennyit és mikor. Ezt látod az előzményeknél és a statisztikákban.</p>
 <h3>A fiókod, ha létrehozol egyet</h3>
 <p>Az e-mail-címed és egy jelszó, vagy az Apple-bejelentkezésed. A jelszót csak védett formában tároljuk, amit senki nem tud elolvasni, mi sem. Az Apple-től a nevedet és az e-mail-címedet kapjuk meg, és a valódi címedet el is rejtheted.</p>
+<p>Azt is tároljuk, hogy a fiókod mikor szinkronizált először, és melyik napon nyitottad meg utoljára az appot. Ebből és a rögzített italokból az összes fiókra együtt számoljuk ki, hányan használják a Drinkyt, és mit rögzítenek. Csak az összesített számokat nézzük, egyes embereket soha.</p>
 <h3>Technikai adatok</h3>
 <p>Amikor az app vagy ez a weboldal az internetre csatlakozik, az IP-címed és néhány adat az eszközödről is átmegy, például a rendszer verziója. Ez a kapcsolathoz kell, és segít kivédeni a támadásokat. Nem készítünk belőle profilt rólad.</p>
 <h3>A nekünk írt e-mailek</h3>

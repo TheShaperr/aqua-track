@@ -101,7 +101,7 @@ export default {
     description:
       "Welche Daten Drinky verwendet, wo sie liegen und wie du sie löschst.",
     intro: [
-      "In Drinky gibt es keine Werbung, keine Analyse-Dienste und kein Tracking. Wir verkaufen keine Daten und verdienen kein Geld damit.",
+      "In Drinky gibt es keine Werbung, keine Analyse-Dienste von Dritten und kein Tracking. Wir verkaufen keine Daten und verdienen kein Geld damit.",
       "Ohne Konto bleiben deine Getränke und dein Profil auf deinem Handy. Mit Konto liegt eine Kopie auf einem Server in der EU, damit du sie auf allen deinen Geräten hast. Du kannst sie jederzeit in der App löschen.",
     ],
     sections: [
@@ -119,6 +119,7 @@ export default {
 <p>Was du getrunken hast, wie viel und wann. Das zeigt dir Drinky im Verlauf und in den Statistiken.</p>
 <h3>Dein Konto, falls du eines anlegst</h3>
 <p>Deine E-Mail-Adresse und ein Passwort oder deine Anmeldung mit Apple. Das Passwort wird nur in einer geschützten Form gespeichert, die niemand lesen kann, auch wir nicht. Von Apple bekommen wir deinen Namen und deine E-Mail-Adresse. Die echte Adresse kannst du dabei verbergen.</p>
+<p>Wir speichern auch, wann dein Konto zum ersten Mal synchronisiert wurde und an welchem Tag du die App zuletzt geöffnet hast. Daraus und aus den eingetragenen Getränken zählen wir für alle Konten zusammen, wie viele Leute Drinky verwenden und was sie eintragen. Wir schauen uns nur die Summen an, nie einzelne Personen.</p>
 <h3>Technische Daten</h3>
 <p>Wenn die App oder diese Website eine Verbindung ins Internet aufbaut, werden deine IP-Adresse und einige Angaben zu deinem Gerät mitgeschickt, zum Beispiel die Version des Systems. Das ist für die Verbindung nötig und hilft, Angriffe abzuwehren. Wir legen daraus kein Profil an.</p>
 <h3>E-Mails an uns</h3>

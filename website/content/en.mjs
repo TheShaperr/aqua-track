@@ -100,7 +100,7 @@ export default {
     title: "Privacy policy",
     description: "Which data Drinky uses, where it is stored and how you delete it.",
     intro: [
-      "Drinky has no ads, no analytics and no tracking. We don't sell data and we don't make money with it.",
+      "Drinky has no ads, no third-party analytics and no tracking. We don't sell data and we don't make money with it.",
       "Without an account, your drinks and your profile stay on your phone. With an account, a copy is kept on a server in the EU, so that you find it on all your devices. You can delete it in the app at any time.",
     ],
     sections: [
@@ -118,6 +118,7 @@ export default {
 <p>What you drank, how much and when. This is what Drinky shows you in your history and your statistics.</p>
 <h3>Your account, if you create one</h3>
 <p>Your email address and a password, or your Apple sign-in. The password is only stored in a protected form that nobody can read, us included. From Apple we get your name and your email address, and you can choose to hide the real address.</p>
+<p>We also store when your account first synced and the last day you opened the app. From this and the logged drinks we count, for all accounts together, how many people use Drinky and what they log. We only look at totals, never at single people.</p>
 <h3>Technical data</h3>
 <p>When the app or this website connects to the internet, your IP address and some details about your device are sent along, for example the version of the system. This is needed for the connection and helps to stop attacks. We don't build a profile from it.</p>
 <h3>Emails to us</h3>
