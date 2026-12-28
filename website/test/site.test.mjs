@@ -93,6 +93,17 @@ test("the privacy policy names everyone who gets data", () => {
   }
 });
 
+test("the privacy policy names the numbers we count ourselves", () => {
+  const texts = {
+    "privacy.html": ["no third-party analytics", "the last day you opened the app", "for all accounts together"],
+    "de/privacy.html": ["keine Analyse-Dienste von Dritten", "an welchem Tag du die App zuletzt geöffnet hast", "für alle Konten zusammen"],
+    "hu/privacy.html": ["nincs külső elemzőszolgáltatás", "melyik napon nyitottad meg utoljára az appot", "az összes fiókra együtt"],
+  };
+  for (const [page, parts] of Object.entries(texts)) {
+    for (const part of parts) assert.ok(read(dist, page).includes(part), `${page}: ${part}`);
+  }
+});
+
 test("the drinks count as much as in the app", () => {
   const app = join(website, "..", "src", "utils");
   const types = Object.fromEntries(
