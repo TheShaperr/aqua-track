@@ -14,7 +14,7 @@
   "vars": {
     "ACCESS_TEAM_DOMAIN": "mute-pond-7d4c.cloudflareaccess.com",
     // Audience tag of the Access application, the page is locked without it
-    "ACCESS_AUD": ""
+    "ACCESS_AUD": "55a86b931a8c4003d8ae04e447e50e24c87a5205423fdf7e2f1eb3ffe66395b0"
   },
   "d1_databases": [
     {
