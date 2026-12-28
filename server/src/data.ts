@@ -1,5 +1,6 @@
 import { HttpError } from "./errors";
 import { type Drink, type Profile, type SyncInput } from "./input";
+import { formatDay, toDay } from "./time";
 
 /** Login tokens stay valid for an hour, some more time for wrong clocks */
 const DELETION_LOCK = 2 * 60 * 60 * 1000;
@@ -25,14 +26,17 @@ export const sync = async (
   uid: string,
   { since, from, add, remove, profile, rejected }: SyncInput
 ): Promise<SyncResult> => {
-  const lockedSince = Date.now() - DELETION_LOCK;
+  const now = Date.now();
+  const lockedSince = now - DELETION_LOCK;
+  const today = formatDay(toDay(now));
   const state = await db
     .prepare(
       `SELECT (SELECT rev FROM users WHERE uid = ?1) AS rev,
+         (SELECT last_seen_day FROM users WHERE uid = ?1) AS lastSeenDay,
          EXISTS (SELECT 1 FROM deleted_accounts WHERE uid = ?1 AND deleted_at > ?2) AS deleted`
     )
     .bind(uid, lockedSince)
-    .first<{ rev: number | null; deleted: number }>();
+    .first<{ rev: number | null; lastSeenDay: string | null; deleted: number }>();
   if (state?.deleted) throw new HttpError(410, "account_deleted");
 
   // Only possible after a backup was restored: the phone needs everything again
@@ -47,13 +51,19 @@ export const sync = async (
     changes.push(
       db
         .prepare(
-          `INSERT INTO users (uid, rev)
-           SELECT ?1, 1 WHERE NOT EXISTS (
+          `INSERT INTO users (uid, rev, created_at, last_seen_day)
+           SELECT ?1, 1, ?3, ?4 WHERE NOT EXISTS (
              SELECT 1 FROM deleted_accounts WHERE uid = ?1 AND deleted_at > ?2
            )
-           ON CONFLICT (uid) DO UPDATE SET rev = rev + 1`
+           ON CONFLICT (uid) DO UPDATE
+           SET rev = rev + 1, last_seen_day = excluded.last_seen_day`
         )
-        .bind(uid, lockedSince)
+        .bind(uid, lockedSince, now, today)
+    );
+  } else if (state?.rev && state.lastSeenDay !== today) {
+    // At most once a day, most syncs have nothing to save
+    changes.push(
+      db.prepare("UPDATE users SET last_seen_day = ? WHERE uid = ?").bind(today, uid)
     );
   }
   if (add.length > 0) {

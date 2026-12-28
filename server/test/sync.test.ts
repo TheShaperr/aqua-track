@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { deleteAccount } from "../src/data";
 import { MAX_BODY_BYTES, MAX_CHANGES } from "../src/input";
+import { formatDay, toDay } from "../src/time";
 import {
   createToken,
   mockGoogleKeys,
@@ -275,6 +276,63 @@ describe("input", () => {
     expect(await response.json()).toEqual({ error: "internal" });
     expect(log).toHaveBeenCalledWith("D1 secret");
     log.mockRestore();
+  });
+});
+
+describe("dates of the account", () => {
+  const TODAY = formatDay(toDay(NOW));
+  const read = (uid: string) =>
+    env.DB.prepare("SELECT rev, created_at, last_seen_day FROM users WHERE uid = ?")
+      .bind(uid)
+      .first<{ rev: number; created_at: number | null; last_seen_day: string | null }>();
+  const forget = (uid: string, createdAt: number | null) =>
+    env.DB.prepare(
+      "UPDATE users SET created_at = ?, last_seen_day = '2026-01-01' WHERE uid = ?"
+    )
+      .bind(createdAt, uid)
+      .run();
+
+  it("are saved with the first change", async () => {
+    await sync(anna, { add: [drink("a")] });
+
+    const user = await read(anna);
+    expect(user?.last_seen_day).toBe(TODAY);
+    expect(user?.created_at).toBeGreaterThanOrEqual(NOW);
+  });
+
+  it("keep the first one and renew the last one", async () => {
+    await sync(anna, { add: [drink("a")] });
+    await forget(anna, 5);
+    await sync(anna, { add: [drink("b")] });
+
+    expect(await read(anna)).toEqual({ rev: 2, created_at: 5, last_seen_day: TODAY });
+  });
+
+  it("notice a phone without changes and send it nothing new", async () => {
+    const { rev } = await sync(anna, { add: [drink("a")] });
+    await forget(anna, null);
+    const answer = await sync(anna, { since: rev });
+
+    expect(answer).toMatchObject({ rev, drinks: [], reset: false });
+    expect(await read(anna)).toEqual({ rev, created_at: null, last_seen_day: TODAY });
+  });
+
+  it("are written only once a day without changes", async () => {
+    await sync(anna, { add: [drink("a")] });
+    await env.DB.prepare(
+      `CREATE TRIGGER no_update BEFORE UPDATE ON users
+       BEGIN SELECT RAISE(ABORT, 'written again'); END`
+    ).run();
+    const { status } = await requestSync(anna);
+    await env.DB.prepare("DROP TRIGGER no_update").run();
+
+    expect(status).toBe(200);
+  });
+
+  it("don't create an account for a user without data", async () => {
+    await sync(anna);
+
+    expect(await read(anna)).toBeNull();
   });
 });
 

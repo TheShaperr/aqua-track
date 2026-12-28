@@ -1,0 +1,26 @@
+{
+  // The admin page, a Worker of its own behind Cloudflare Access
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "drinky-admin",
+  "main": "src/dashboard/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Only the address behind Access
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "admin.drinky.party", "custom_domain": true }],
+  "observability": { "logs": { "enabled": true, "invocation_logs": false } },
+  // The only address that is let in
+  "secrets": { "required": ["ADMIN_EMAIL"] },
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "mute-pond-7d4c.cloudflareaccess.com",
+    // Audience tag of the Access application, the page is locked without it
+    "ACCESS_AUD": ""
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "drinky",
+      "database_id": "a52eaa8d-1de1-46c8-8bf4-915cc5c63545"
+    }
+  ]
+}

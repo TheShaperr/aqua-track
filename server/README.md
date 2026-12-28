@@ -48,4 +48,21 @@ The server runs at `https://api.drinky.party`, the data is stored in the EU.
 3. `npx wrangler deploy`
 4. `curl https://api.drinky.party/health`
 
+Migrations come first, the new code needs their columns.
+
 The free plan allows 10 ms of CPU time per request, 100,000 requests and 100,000 written rows per day. The database can be restored to any minute of the last 7 days (`wrangler d1 time-travel`).
+
+## Admin page
+
+`https://admin.drinky.party` shows how many accounts there are, how many are active and what they log (`src/dashboard/`). It is a Worker of its own (`drinky-admin`) that only reads the same database. It shows sums, never single users.
+
+- Only accounts are counted. Without an account, the app sends nothing to the server.
+- Active means that a drink was logged, by the date of the drink. Days are in Vienna time.
+- `users.created_at` is the first sync, not the registration. It is empty for accounts from before migration 0002.
+- The names and hydration factors of new drinks also belong into `src/dashboard/drinkTypes.ts`, a test of the app checks that.
+
+Cloudflare Access lets only one address in, and the Worker checks the signed token of Access again. Without the settings below it answers 403.
+
+1. Zero Trust: create an Access application for `admin.drinky.party` that allows only the address of the admin, and put its audience tag into `ACCESS_AUD` in `wrangler.dashboard.jsonc`
+2. `npx wrangler secret put ADMIN_EMAIL -c wrangler.dashboard.jsonc`
+3. `npx wrangler deploy -c wrangler.dashboard.jsonc`
