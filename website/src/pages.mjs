@@ -5,6 +5,7 @@ import { glass } from "./glass.mjs";
 import {
   appStoreId,
   appStoreUrl,
+  copyrightYears,
   drinks,
   legalDate,
   origin,
@@ -83,7 +84,7 @@ ${body}
     <li><a href="${pathOf(lang, "terms")}">${footer.terms}</a></li>
     <li><a href="${pathOf(lang, "support")}">${footer.support}</a></li>
   </ul>
-  <p>© ${legalDate.slice(0, 4)} ${provider}, ${place}</p>
+  <p>© ${copyrightYears} ${provider}, ${place}</p>
 </footer>
 </body>
 </html>

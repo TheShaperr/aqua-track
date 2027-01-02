@@ -5,6 +5,8 @@ export const email = "support@drinky.party";
 export const provider = "Andor Nemeth";
 /** Date of the last change of the privacy policy and the terms */
 export const legalDate = "2026-12-28";
+/** Years in the footer, separate from the date of the legal texts */
+export const copyrightYears = "2024–2027";
 
 /** Share of a drink that counts towards the daily goal, same numbers as in the app */
 export const drinks = [
