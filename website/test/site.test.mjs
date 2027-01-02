@@ -8,7 +8,7 @@ import de from "../content/de.mjs";
 import en from "../content/en.mjs";
 import hu from "../content/hu.mjs";
 import { drink, levelOf, minutesUntilSober } from "../public/hydration.js";
-import { appStoreUrl, drinks, email, provider, samples } from "../src/site.mjs";
+import { appStoreUrl, copyrightYears, drinks, email, provider, samples } from "../src/site.mjs";
 
 const website = join(import.meta.dirname, "..");
 const dist = join(website, "dist");
@@ -255,13 +255,13 @@ test("the app and the website name the same support address", () => {
   }
 });
 
-test("every page names the provider and the town", () => {
+test("every page names the years, the provider and the town", () => {
   const places = { en: "Vienna, Austria", de: "Wien, Österreich", hu: "Bécs, Ausztria" };
   for (const [lang, place] of Object.entries(places)) {
     const folder = lang === "en" ? "" : `/${lang}`;
     for (const page of ["", "privacy", "terms", "support"]) {
       const [, footer] = read(fileOf(`${folder}/${page}`)).split("<footer");
-      assert.ok(footer.includes(`${provider}, ${place}`), `${lang} ${page}`);
+      assert.ok(footer.includes(`© ${copyrightYears} ${provider}, ${place}`), `${lang} ${page}`);
     }
   }
 });
