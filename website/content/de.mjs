@@ -7,7 +7,6 @@ export default {
   lang: "de",
   name: "Deutsch",
   nav: { language: "Sprache", home: "Startseite" },
-  place,
   footer: { privacy: "Datenschutz", terms: "Nutzungsbedingungen", support: "Hilfe" },
   updated: "Letzte Änderung:",
   time: "{h} Std {m} Min",

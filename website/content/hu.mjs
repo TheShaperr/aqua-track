@@ -7,7 +7,6 @@ export default {
   lang: "hu",
   name: "Magyar",
   nav: { language: "Nyelv", home: "Kezdőlap" },
-  place,
   footer: { privacy: "Adatvédelem", terms: "Felhasználási feltételek", support: "Segítség" },
   updated: "Utolsó módosítás:",
   time: "{h} ó {m} p",
