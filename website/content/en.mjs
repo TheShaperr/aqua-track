@@ -7,7 +7,6 @@ export default {
   lang: "en",
   name: "English",
   nav: { language: "Language", home: "Home" },
-  place,
   footer: { privacy: "Privacy", terms: "Terms", support: "Support" },
   updated: "Last updated:",
   time: "{h}h {m}m",

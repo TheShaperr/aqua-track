@@ -5,7 +5,7 @@ import { glass } from "./glass.mjs";
 import {
   appStoreId,
   appStoreUrl,
-  copyrightYears,
+  copyright,
   drinks,
   legalDate,
   origin,
@@ -36,7 +36,7 @@ const screenImage = (lang) => {
 };
 
 const layout = ({ texts, languages, page, title, description, head = "", body }) => {
-  const { lang, nav, footer, place } = texts;
+  const { lang, nav, footer } = texts;
   const links = languages.map((other) =>
     other.lang === lang
       ? `<li><a href="${pathOf(lang, page)}" aria-current="true" lang="${lang}" title="${other.name}">${lang.toUpperCase()}</a></li>`
@@ -84,7 +84,7 @@ ${body}
     <li><a href="${pathOf(lang, "terms")}">${footer.terms}</a></li>
     <li><a href="${pathOf(lang, "support")}">${footer.support}</a></li>
   </ul>
-  <p>© ${copyrightYears} ${provider}, ${place}</p>
+  <p>${copyright}</p>
 </footer>
 </body>
 </html>
